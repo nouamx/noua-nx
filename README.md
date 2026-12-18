@@ -5,9 +5,11 @@ con pantalla de bloqueo, panel rápido, usuarios, homebrew y actualizaciones des
 
 ![La pantalla de inicio](docs/inicio.png)
 
-| Panel rápido | Información de un juego |
+| Pantalla de bloqueo | Panel rápido |
 |---|---|
-| ![El panel rápido](docs/panel.png) | ![La información de un juego](docs/juego.png) |
+| ![La pantalla de bloqueo](docs/bloqueo.png) | ![El panel rápido](docs/panel.png) |
+
+![La información de un juego](docs/juego.png)
 
 Hecho y probado en una Switch Lite con sistema 23.0.1 y Atmosphère 1.12.1.
 
