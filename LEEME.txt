@@ -1,0 +1,192 @@
+noua nx 1.8.17
+Pantalla de inicio propia para Nintendo Switch (hecha para sistema 23.0.1 y Atmosphere 1.12.1).
+
+NOVEDADES DE 1.8.17
+- Si no tienes clave para actualizar desde tu computadora, las actualizaciones se buscan en GitHub (nouamx/noua-nx).
+- El paquete de sonidos Wii U ya no viene incluido, porque es de Nintendo. Si ya lo tienes, sigue apareciendo.
+
+NOVEDADES DE 1.8.16
+- Las opciones en rojo siguen la misma curva que la selección y quedan a la misma distancia por los cuatro lados.
+
+NOVEDADES DE 1.8.15
+- Al cerrar un juego o un homebrew, la consola vuelve a sus velocidades normales: algunas tiendas e instaladores las dejan cambiadas y todo se traba.
+- En las preguntas, el teclado y la pantalla de bloqueo, el texto aparece cuando su tarjeta ya se abrió.
+- Las opciones que cierran, borran, apagan o desactivan van en vidrio rojo.
+- Esta versión reinicia la consola completa al instalarse.
+
+NOVEDADES DE 1.8.14
+- Las cápsulas de usuarios y del panel rápido se estiran hasta ser la tarjeta, sin saltos, y al cerrar vuelven a ser la cápsula.
+
+NOVEDADES DE 1.8.13
+- El tiempo de cada juego es el total que guarda la consola, también lo jugado antes de instalar noua nx.
+- En Juegos, lo último que abres queda al frente, sea juego o homebrew.
+
+NOVEDADES DE 1.8.12
+- Los sonidos de moverse y confirmar del paquete Wii U suenan más bajo.
+
+NOVEDADES DE 1.8.11
+- Los sonidos más fuertes del paquete Wii U bajaron de volumen, al nivel de Vidrio y Seco.
+
+NOVEDADES DE 1.8.10
+- Los sonidos del paquete Vidrio ya no llevan el arrastre de fondo: quedan solo los tonos.
+
+NOVEDADES DE 1.8.9
+- Las siguientes actualizaciones se instalan sin reiniciar la consola: solo se cierra y se vuelve a abrir noua nx. Si una cambia también el servicio interno, se avisa y se instala al reiniciar.
+
+NOVEDADES DE 1.8.8
+- Tres paquetes de sonido: Vidrio, Seco y Wii U. En Ajustes > Brillo y sonido > Elegir sonidos se usa uno completo o se combina uno para cada acción.
+- Paquetes propios: crea una carpeta con su nombre dentro de "sonidos", en la raíz de la microSD, con archivos WAV: moverse, pestana, elegir, confirmar, abrir, cerrar, juego, encender y apagar. Si falta alguno, suena el del paquete Seco.
+
+NOVEDADES DE 1.8.7
+- Sonidos propios de noua nx, en lugar de los de Wii U que traía.
+- La pantalla de bloqueo solo se abre con el botón A: ni los demás botones ni la pantalla táctil la quitan.
+
+NOVEDADES DE 1.8.6
+- Carpeta wallpapers en la raíz de la microSD: pon ahí tus imágenes JPG o PNG y elígelas en Ajustes > Pantalla de inicio > Tu foto. También siguen las capturas del Álbum.
+- Las actualizaciones ya no necesitan descargarse dos veces.
+
+NOVEDADES DE 1.8.5
+- Pantalla de bloqueo nueva: la hora, la fecha y Desbloquear van en una tarjeta que se transforma en la barra de abajo.
+- Ajustes > Pantalla de bloqueo: el botón de bloqueo puede apagar la pantalla o solo bloquear (y otra vez para apagarla).
+- Fondo con una foto del Álbum, en Ajustes > Pantalla de inicio y Ajustes > Pantalla de bloqueo. Es la misma foto en las dos; en el bloqueo sale borrosa.
+
+NOVEDADES DE 1.8.4
+- Cada homebrew se puede ocultar: en sus opciones (+), "Mostrar en Homebrew".
+- En la pestaña Homebrew, el botón - muestra también los ocultos. Al salir de la pestaña se vuelven a ocultar.
+- En Juegos y Sistema, el botón - abre lo que elijas en Ajustes > Pantalla de inicio > Botón -.
+
+NOVEDADES DE 1.8.3
+- Ajustes reorganizado por grupos: noua nx, Consola y General.
+- El orden de Homebrew es independiente del de los juegos.
+- El botón - siempre abre tu menú de homebrew (hbmenu.nro).
+- Acerca de la consola: dirección IP, número de serie y Desactivar noua nx.
+- Los paneles muestran su contenido poco a poco, como la información de un juego.
+- El Wi-Fi varía según la señal y la batería pasa a la esquina del panel rápido.
+- Pantalla de bloqueo: botón Desbloquear, cápsulas que se transforman y fondo sin botones.
+
+NOVEDADES DE 1.8.2
+- El botón - se personaliza en Ajustes > Botón -: abre Sphaira, el Homebrew Menu, un juego, un homebrew o algo de Sistema.
+
+NOVEDADES DE 1.8.1
+- Actualizaciones ahora está dentro de Ajustes > Acerca de la consola.
+- "Acerca de la consola" se puede poner en el panel rápido.
+
+NOVEDADES DE 1.8.0
+- Pantalla de bloqueo: se puede ocultar el a.m. y p.m. (con el reloj de 12 horas).
+
+NOVEDADES DE 1.7.9
+- El panel rápido se personaliza en Ajustes > Panel rápido: se elige qué sale, entre 16 opciones.
+- Pantalla de bloqueo: reloj más grande, con a. m. y p. m. en pequeño.
+
+NOVEDADES DE 1.7.8
+- Un solo volumen: el de la consola. Los botones lo suben y bajan, y la barra del panel rápido los sigue.
+- Los sonidos del menú se siguen pudiendo silenciar aparte.
+- Acerca de la consola: RAM, Carátulas y FPS.
+
+NOVEDADES DE 1.7.7
+- Al abrir la información de un juego, primero sube su título y después aparece lo demás, uno tras otro.
+- Ajustes > Acerca de la consola muestra la memoria en uso y los cuadros por segundo.
+
+NOVEDADES DE 1.7.6
+- Los paneles de batería y usuario aparecen junto a su cápsula y crecen a la mitad de velocidad, con el rebote al final.
+- Al cerrarlos con el dedo, se van hacia su orilla siguiéndolo.
+
+NOVEDADES DE 1.7.5
+- La tarjeta va descubriendo el título del juego conforme crece.
+- Los paneles de batería y usuario abren sin brincos.
+
+NOVEDADES DE 1.7.4
+- El título de un juego solo aparece cuando cabe completo en su tarjeta, también al deslizar con el dedo.
+
+NOVEDADES DE 1.7.3
+- Los paneles de batería y usuario se mueven igual que el menú de un juego, y abrirlos cuesta mucho menos a la consola.
+
+NOVEDADES DE 1.7.2
+- Los paneles de batería y usuario se abren con un rebote más suave, y su contenido se mueve junto con el cristal.
+
+NOVEDADES DE 1.7.1
+- Al cambiar de juego, el título ya no entra desde fuera de la tarjeta; tampoco las opciones en su información.
+
+NOVEDADES DE 1.7.0
+- Al cambiar de pestaña, la selección es una gota de cristal que aumenta y deforma lo que tiene debajo. Puedes arrastrarla.
+- Los paneles y las preguntas nacen del botón que los abre, y vuelven a él al cerrarse.
+- El marco de lo elegido se desliza de una opción a otra.
+- El cristal cede al tocarlo. Las barras de brillo y volumen muestran una gota al moverlas.
+- Se apagan en Ajustes > Apariencia.
+
+NOVEDADES DE 1.6.0
+- Ajustes > Acerca de la consola > Desactivar noua nx: la consola se reinicia con el menú de Nintendo.
+  Para volver, abre noua nx desde el menú homebrew (en el Álbum) y reinicia.
+  Ojo: el menú de Nintendo sí se conecta a sus servidores. Antes de desactivarlo, pon el modo avión.
+- Icono nuevo.
+
+NOVEDADES DE 1.5.0
+- Mantén pulsado un juego para abrir su información.
+- El tema automático ahora se llama Claro/Oscuro, y hay uno nuevo: Transparente/Oscuro.
+- Ajustes > Pantalla de bloqueo: elige el fondo entre el juego actual,
+  la pantalla de inicio o el color del tema.
+
+NOVEDADES DE 1.4.3
+- El tema automático usa claro de 8 a. m. a 8 p. m. y oscuro de noche.
+
+NOVEDADES DE 1.4.2
+- El tema transparente es un poco más esmerilado.
+- En las opciones de un juego, tocar fuera de la tarjeta las cierra.
+
+NOVEDADES DE 1.4.0
+- Pantalla táctil: desliza para desbloquear, mueve los juegos, las listas y las barras con el dedo.
+  Hacia arriba en la fila de juegos: ver todo. Hacia abajo: volver.
+  Un panel se cierra arrastrándolo hacia su orilla.
+- Los botones del panel rápido son cuadrados y solo llevan su icono.
+
+NOVEDADES DE 1.3.1
+- Panel rápido: Wi-Fi, modo avión, sonidos y reiniciar son botones debajo de brillo y volumen.
+- El tema adaptativo solo sigue el color del juego.
+
+NOVEDADES DE 1.3.0
+- Sistema ya no tiene la eShop.
+- Temas: transparente, claro, oscuro, automático, adaptativo y personalizado.
+  El adaptativo toma los colores de la miniatura del juego.
+  El personalizado se elige con tres barras: color, intensidad y brillo.
+- Los iconos de − y + son más grandes.
+
+NOVEDADES DE 1.2.0
+- El Álbum abre el de Nintendo. Mientras está abierto se añade una regla a atmosphere/config/override_config.ini
+  y al cerrarlo se quita.
+- En Sistema, "Usuarios" abre la página de usuario de Nintendo.
+- Color del tema: transparente, claro, oscuro, azul, amarillo, rosa, morado, dorado, rojo o automático.
+- Pantalla de bloqueo limpia con el color del tema; con un juego abierto muestra su imagen.
+- Al abrir un juego, su tarjeta crece mientras se va a negro.
+
+NOVEDADES DE 1.1.0
+- El tema claro ahora es transparente.
+- Orden de los juegos: alfabético o recientes (panel rápido, o Ajustes > Pantalla de inicio); los homebrew llevan su propio orden. Los fijados van primero.
+- Al abrir un juego, su tarjeta se abre hasta llenar la pantalla.
+- En las opciones de cada juego, la miniatura, la carátula y el fondo se cambian por separado.
+
+INSTALAR
+1. Apaga la consola y pon la tarjeta SD en la computadora.
+2. Guarda una copia de la carpeta atmosphere/contents/0100000000001000, por si quieres volver a lo de antes.
+3. Copia las carpetas "atmosphere" y "switch" de este zip a la raíz de la tarjeta y acepta reemplazar.
+4. Enciende la consola.
+Si venías de CardsNX, la primera vez noua nx trae tus nombres, carátulas elegidas, fijados y clave de SteamGridDB.
+Cuando veas que todo está bien, puedes borrar switch/CardsNX y config/CardsNX: ya no se usan.
+No entres a la eShop ni a otros servicios de Nintendo con una consola modificada: pueden bloquearla.
+
+SI ALGO FALLA
+- Pantalla negra: mantén pulsado el botón de encendido 12 segundos, pon la tarjeta en la computadora y borra
+  la carpeta atmosphere/contents/0100000000001000. Vuelve el inicio de Nintendo. Tus juegos y partidas no se tocan.
+- Si el menú se cierra al arrancar, lo intenta otra vez en modo seguro (sin internet) y después en modo mínimo.
+  Para forzar el modo mínimo, crea un archivo vacío: config/noua-nx/recovery.flag
+- Los registros para revisar un fallo están en config/noua-nx.
+
+ACTUALIZAR
+En la consola: Ajustes > Acerca de la consola > Actualizaciones > Buscar actualización. Se descarga la versión más
+nueva publicada en GitHub. Si la versión nueva no arranca, después de tres encendidos vuelve sola la anterior.
+
+BOTONES
+L usuarios · R panel rápido · ZL y ZR cambian de pestaña · X cerrar · Y ver todo · - menú de homebrew · + opciones
+
+LICENCIA
+GPL-3.0. Deriva de CardsNX, HomeNX y SwitchU (ver LICENSE y THIRD_PARTY_NOTICES.md).
+Sugerencias y errores: https://github.com/nouamx/noua-nx/issues

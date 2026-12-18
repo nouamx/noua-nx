@@ -1,0 +1,11 @@
+# Lo que se compila o se arma
+build/
+.xmake/
+noua-nx/menu/src/generado/
+entrega/
+.DS_Store
+# Tu clave para actualizar desde tu computadora: nunca se comparte
+herramientas/clave-ota.txt
+clave-ota.txt
+# Los sonidos de Wii U son de Nintendo
+noua-nx/recursos/sonidos/wiiu/

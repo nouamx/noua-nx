@@ -1,0 +1,3 @@
+#include <CoreGraphics/CoreGraphics.h>
+#include <ImageIO/ImageIO.h>
+int main(int c,char**v){int n=c-2,cols=2,w=800,h=450,rows=(n+1)/2;CGColorSpaceRef s=CGColorSpaceCreateDeviceRGB();CGContextRef g=CGBitmapContextCreate(0,w*cols,h*rows,8,0,s,kCGImageAlphaPremultipliedLast);auto U=[](char*p){return CFURLCreateWithFileSystemPath(0,CFStringCreateWithCString(0,p,kCFStringEncodingUTF8),kCFURLPOSIXPathStyle,false);};for(int i=0;i<n;i++){CGImageRef m=CGImageSourceCreateImageAtIndex(CGImageSourceCreateWithURL(U(v[i+2]),0),0,0);CGContextDrawImage(g,CGRectMake(i%cols*w,(rows-1-i/cols)*h,w-4,h-4),m);}CGImageDestinationRef d=CGImageDestinationCreateWithURL(U(v[1]),CFSTR("public.png"),1,0);CGImageDestinationAddImage(d,CGBitmapContextCreateImage(g),0);CGImageDestinationFinalize(d);}
