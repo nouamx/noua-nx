@@ -193,6 +193,8 @@ private:
     Tex foto() override { return m_foto.get(); }
     void verFondo();                           // pasa lo elegido a la pantalla y pide la foto si hace falta
     void usarFoto(bool inicio);
+    void fondoNoua(bool primera);
+    void ledHome(bool prende);
     void ponerFoto(const std::string& ruta, bool inicio);
     void ajFotos(bool inicio);
     void pasoFotos();

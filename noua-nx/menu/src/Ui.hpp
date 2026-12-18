@@ -66,6 +66,7 @@ struct Estado {
     bool cargando = false, wifi = true;
     int carga = 100;
     int senal = 3;                // la del Wi-Fi, de 1 a 3
+    float descarga = -1;          // una actualización: de 0 a 1 mientras baja, 1 ya lista; -1 ninguna
 };
 
 struct Fila { // una opción de un panel
@@ -215,6 +216,7 @@ private:
 
     Consola& con;
     std::vector<Elem> m_pag[3];
+    bool m_respira = false;                // la cápsula de la batería respira: baja una actualización
     std::vector<Ficha3> m_t;
     int m_p = 0, m_sel[3] = {0, 0, 0}, m_di = 0;
     bool m_todo = false, m_det = false;

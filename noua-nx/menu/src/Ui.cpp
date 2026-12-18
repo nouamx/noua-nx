@@ -469,6 +469,7 @@ bool Ui::animando() const {
         || !m_lev.quieto(.004f) || !m_gel.quieto(.01f) || !m_gsx.quieto(.1f) || !m_gsy.quieto(.1f) || !m_barL.quieto(.01f) || m_barT > 0
         || lejos(m_tono, m_tonoT) > .004f || lejos(m_tono2, m_tono2T) > .004f
         || !m_claro.quieto(.004f) || !m_bloqE.quieto(.004f) || !m_tec.e.quieto(.004f) || !m_dv.quieto(.004f) || m_cas != (m_dv.t > 0 ? kCasFin : 0.f) || !m_lx.quieto() || !m_nombre.quieto(.01f) || !m_par.quieto(.0002f)) return true;
+    if (m_respira) return true;
     for (const auto& t : m_t)
         if (t.salto != Salto::No || !t.x.quieto() || !t.y.quieto() || !t.w.quieto() || !t.cw.quieto() || !t.wh.quieto(.01f)) return true;
     return false;
@@ -1453,6 +1454,13 @@ void Ui::capsulaEstado(Lienzo& l, float a, float sube, float pista, bool cristal
     const float bw = l.ancho(e.bateria, F18), cw = ini + 24 + 14 + bw + 14 + 31 + 20, x = W - 56 - cw, cy = 56 + sube;
     const float g = m_bloqE.v > .005f ? std::clamp(m_cap.s * -.45f, -4.f, 4.f) : 0;
     if (cristal) vidrio(l, m_rE = {x, 32 + sube - g / 2, cw, 48 + g}, 24 + g / 2, .36f, 0, a);
+    m_respira = cristal && e.descarga >= 0 && e.descarga < 1;
+    if (cristal && e.descarga >= 0) { // la actualización: la cápsula respira en azul mientras baja; ya lista, azul fija
+        const R b = {m_rE.x + 1.5f, m_rE.y + 1.5f, m_rE.w - 3, m_rE.h - 3};
+        const float pulso = .5f - .5f * std::cos(m_reloj * 6.2831853f / 2.4f), az = e.descarga >= 1 ? .62f : .16f + .34f * pulso;
+        l.caja(m_rE, {.16f, .48f, 1, az * a}, m_rE.h / 2);
+        l.contorno(b, {.62f, .80f, 1, (e.descarga >= 1 ? .7f : .2f + .3f * pulso) * a}, b.h / 2, 1.5f);
+    }
     if (pista > .01f) teclaEn(l, "R", x + 20 + lw / 2, cy, 26, a * curva(pista, .65f, .9f), true);
     wifi(l, x + ini + 12, cy, 38, c, e);
     if (bat > .01f) {

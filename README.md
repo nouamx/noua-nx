@@ -1,7 +1,8 @@
 # noua nx
 
-Un launcher personalizado para Switch con Atmosphère: tus juegos en tarjetas de vidrio esmerilado,
-con pantalla de bloqueo, panel rápido, usuarios, homebrew y actualizaciones desde la consola.
+Un launcher personalizado para Switch con Atmosphère. noua nx reemplaza el menú HOME por uno hecho de vidrio:
+tus juegos en tarjetas esmeriladas que dejan ver el fondo, animaciones suaves con rebote y todo pensado para que tu
+consola se vea y se sienta como tuya.
 
 ![La pantalla de inicio](docs/inicio.png)
 
@@ -20,13 +21,15 @@ Hecho y probado en una Switch Lite con sistema 23.0.1 y Atmosphère 1.12.1.
 
 - Juegos, homebrew y apps del sistema en tres pestañas, con miniatura, carátula y fondo que puedes cambiar
   (de SteamGridDB, GameTDB o tus propias imágenes).
-- Tiempo de juego real de cada juego, ordenados por el último que abriste.
+- Tiempo de juego.
 - Pantalla de bloqueo con tu foto, el juego en pausa o el color del tema.
+- Botón − personalizable: abre el juego, homebrew o app del sistema que tú elijas.
+- Fondo de pantalla de noua nx incluido, y puedes poner el tuyo desde el Álbum o la carpeta `wallpapers`.
 - Panel rápido personalizable: brillo, volumen, Wi-Fi, modo avión, Bluetooth, tema, reiniciar o entrar a hekate.
-- Temas claro, oscuro, automático, adaptativo al juego y de tu color.
+- Temas claro, oscuro, automático, adaptativo al juego y personalizado.
 - Homebrew dentro de un juego (con toda la memoria) o sobre el Álbum.
-- Tres paquetes de sonidos, o uno distinto para cada acción.
-- Se actualiza desde la consola, y si una versión nueva no arranca vuelve sola a la anterior.
+- Dos paquetes de sonidos (puedes agregar más manualmente).
+- Se actualiza desde la consola.
 
 ## Instalar
 

@@ -280,7 +280,10 @@ bool NouaActivity::onCreate() {
     std::filesystem::create_directories(kWallpapers, ec);
     std::filesystem::create_directories("sdmc:/sonidos", ec);
     m_aj.soloLectura = bib::g_minimo;
-    if (!bib::g_minimo) m_aj.cargar();
+    if (!bib::g_minimo) {
+        const bool primera = !m_aj.cargar();
+        fondoNoua(primera);
+    }
     m_24 = m_aj.reloj24;
     m_clave = m_aj.clave;
     m_ui.quietud = !m_aj.movimiento;
@@ -599,7 +602,12 @@ Ficha NouaActivity::ficha(const Elem& e) {
         }
     return a.ficha;
 }
-Estado NouaActivity::estado() { return m_est; }
+Estado NouaActivity::estado() {
+    Estado e = m_est;
+    if (m_ota == Ota::Bajando) e.descarga = std::clamp(m_otaPor.load(), 0, 99) / 100.f;
+    else if (m_ota == Ota::Lista) e.descarga = 1;
+    return e;
+}
 
 void NouaActivity::soltar(std::unique_ptr<nxui::Texture> t) { if (t) m_adios.emplace_back(m_t + 3.f, std::move(t)); }
 void NouaActivity::olvidar(std::uint64_t id, Que q) {
@@ -1369,6 +1377,36 @@ void NouaActivity::verFondo() {
         return c;
     });
 }
+// El wallpaper de noua nx pasa una vez a la carpeta wallpapers; si es la primera vez que arranca, también es el fondo.
+// Se copia a mano y se comprueba: si quedó vacío, o es el de la 1.8.18 (que no abría), se pone otra vez.
+void NouaActivity::fondoNoua(bool primera) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    const std::string de = std::string(bib::kAssets) + "wallpapers/noua.jpg", a = std::string(kWallpapers) + "/noua.jpg";
+    const auto tam = fs::file_size(de, ec);
+    if (ec || tam == 0) return;
+    const bool hay = fs::exists(a, ec);
+    const auto tiene = hay ? fs::file_size(a, ec) : 0;
+    const bool vieja = hay && (ec || tiene == 0 || tiene == 758967);
+    if (m_aj.fondoNoua && !vieja) return; // ya está, o el usuario lo borró o lo cambió
+    if (!hay || vieja) {
+        {
+            std::ifstream in(de, std::ios::binary);
+            std::ofstream out(a, std::ios::binary | std::ios::trunc);
+            out << in.rdbuf();
+        }
+        ec.clear();
+        if (fs::file_size(a, ec) != tam || ec) { fs::remove(a, ec); return; }
+    }
+    m_aj.fondoNoua = true;
+    if (primera) {
+        m_aj.foto = a;
+        m_aj.fotoInicio = true;
+        m_aj.vistaBloqueo = static_cast<int>(noua::Bloqueo::Foto);
+        fs::remove(bib::kFondo, ec); // que no salga una foto de antes
+    }
+    m_aj.guardar();
+}
 void NouaActivity::usarFoto(bool inicio) { // ya hay una elegida: solo decir dónde va
     if (inicio) {
         m_aj.fotoInicio = true;
@@ -1920,6 +1958,27 @@ void NouaActivity::otaBajar() {
         try { return ota::bajar(v, {"sdmc:", std::string(bib::kAssets) + "certs/", &m_otaCorta}, m_otaPor); } catch (const std::exception&) { return std::string("No se pudo preparar la actualización"); }
     });
 }
+// El aro del botón HOME de la consola y de los controles que lo tengan: respira mientras hay una actualización lista.
+void NouaActivity::ledHome(bool prende) {
+    static const bool hay = R_SUCCEEDED(hidsysInitialize());
+    if (!hay || hosversionBefore(7, 0, 0)) return;
+    HidsysNotificationLedPattern p{};
+    if (prende) {
+        p.baseMiniCycleDuration = 0x8; // 100 ms
+        p.totalMiniCycles = 0x2;
+        p.totalFullCycles = 0x0;       // sin fin
+        p.startIntensity = 0x2;
+        p.miniCycles[0] = {0xF, 0xF, 0x0, 0};
+        p.miniCycles[1] = {0x2, 0xF, 0x0, 0};
+    }
+    for (HidNpadIdType id : {HidNpadIdType_Handheld, HidNpadIdType_No1, HidNpadIdType_No2, HidNpadIdType_No3, HidNpadIdType_No4,
+                             HidNpadIdType_No5, HidNpadIdType_No6, HidNpadIdType_No7, HidNpadIdType_No8}) {
+        HidsysUniquePadId pads[2]{};
+        s32 n = 0;
+        if (R_FAILED(hidsysGetUniquePadsFromNpad(id, pads, 2, &n))) continue;
+        for (s32 i = 0; i < n && i < 2; ++i) hidsysSetNotificationLedPattern(&p, pads[i]);
+    }
+}
 void NouaActivity::otaPaso() {
     if (m_ota == Ota::Bajando && m_otaVisto != m_otaPor) { m_otaVisto = m_otaPor; app().requestRedraw(); }
     if (!listo(m_otaJob)) return;
@@ -1936,6 +1995,7 @@ void NouaActivity::otaPaso() {
         m_otaMsg = mal;
         m_otaRapida = mal.empty() && !comun::ota::tocaServicio("sdmc:");
         m_ui.aviso(!mal.empty() ? mal : m_otaRapida ? "Actualización lista para instalar" : "Actualización lista. Se instala al reiniciar la consola");
+        if (mal.empty()) ledHome(true);
     }
     if (viendo) ajActualizar();
     app().requestRedraw();
@@ -1954,8 +2014,8 @@ void NouaActivity::ajActualizar() {
             f.r.back().roja = true;
             break;
         case Ota::Lista:
-            if (m_otaRapida) f.accion("Instalar ahora", [this] { m_lanzador.installUpdate(); }, "Solo se reinicia noua nx");
-            else f.accion("Reiniciar para instalar", [this] { m_lanzador.reboot(); }, "Esta versión necesita reiniciar la consola");
+            if (m_otaRapida) f.accion("Instalar ahora", [this] { ledHome(false); m_lanzador.installUpdate(); }, "Solo se reinicia noua nx");
+            else f.accion("Reiniciar para instalar", [this] { ledHome(false); m_lanzador.reboot(); }, "Esta versión necesita reiniciar la consola");
             break;
     }
     Fila& o = f.accion("Descargar desde", [this] {

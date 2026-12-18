@@ -60,7 +60,7 @@ bool Ajustes::cargar() {
     matiz = std::clamp(matiz, 0, 359); saturacion = std::clamp(saturacion, 0, 100); brillo = std::clamp(brillo, 0, 100);
     toma(j, "vistaBloqueo", vistaBloqueo);
     vistaBloqueo = std::clamp(vistaBloqueo, 0, 3);
-    toma(j, "bloqueo", bloqueo); toma(j, "movimiento", movimiento); toma(j, "reloj24", reloj24); toma(j, "ampm", ampm); toma(j, "soloBloquea", soloBloquea); toma(j, "foto", foto); toma(j, "fotoInicio", fotoInicio); toma(j, "sonidos", sonidos);
+    toma(j, "bloqueo", bloqueo); toma(j, "movimiento", movimiento); toma(j, "reloj24", reloj24); toma(j, "ampm", ampm); toma(j, "soloBloquea", soloBloquea); toma(j, "foto", foto); toma(j, "fondoNoua", fondoNoua); toma(j, "fotoInicio", fotoInicio); toma(j, "sonidos", sonidos);
     toma(j, "clave", clave); toma(j, "usuario", usuario); toma(j, "uid", uid); toma(j, "nombres", nombres);
     toma(j, "alfabetico", alfabetico); toma(j, "fijos", fijos); toma(j, "caratulas", caratulas); toma(j, "enJuegos", enJuegos); toma(j, "ocultos", ocultos); toma(j, "rapido", rapido); toma(j, "alfabeticoHb", alfabeticoHb); toma(j, "menos", menos); toma(j, "menosNombre", menosNombre);
     toma(j, "ultimo", ultimo); toma(j, "hbRuta", hbRuta); toma(j, "hbPrestado", hbPrestado); toma(j, "huellaNro", huellaNro);
@@ -71,7 +71,7 @@ bool Ajustes::cargar() {
 }
 void Ajustes::guardar() const {
     if (soloLectura) return;
-    const json j = {{"tema", tema}, {"matiz", matiz}, {"saturacion", saturacion}, {"brillo", brillo}, {"bloqueo", bloqueo}, {"soloBloquea", soloBloquea}, {"foto", foto}, {"fotoInicio", fotoInicio}, {"vistaBloqueo", vistaBloqueo}, {"movimiento", movimiento}, {"reloj24", reloj24}, {"ampm", ampm}, {"sonidos", sonidos},
+    const json j = {{"tema", tema}, {"matiz", matiz}, {"saturacion", saturacion}, {"brillo", brillo}, {"bloqueo", bloqueo}, {"soloBloquea", soloBloquea}, {"foto", foto}, {"fondoNoua", fondoNoua}, {"fotoInicio", fotoInicio}, {"vistaBloqueo", vistaBloqueo}, {"movimiento", movimiento}, {"reloj24", reloj24}, {"ampm", ampm}, {"sonidos", sonidos},
         {"clave", clave}, {"usuario", usuario}, {"uid", uid}, {"nombres", nombres}, {"fijos", fijos}, {"miniaturas", miniaturas}, {"caratulas", caratulas}, {"alfabetico", alfabetico},
         {"enJuegos", enJuegos}, {"ocultos", ocultos}, {"rapido", rapido}, {"alfabeticoHb", alfabeticoHb}, {"menos", menos}, {"menosNombre", menosNombre}, {"ultimo", ultimo}, {"hbRuta", hbRuta}, {"hbPrestado", hbPrestado}, {"huellaNro", huellaNro},
         {"listas", listas}, {"fuente", fuente}, {"sonido", sonido}};

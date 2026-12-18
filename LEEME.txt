@@ -1,5 +1,16 @@
-noua nx 1.8.17
+noua nx 1.8.21
 Pantalla de inicio propia para Nintendo Switch (hecha para sistema 23.0.1 y Atmosphere 1.12.1).
+
+NOVEDADES DE 1.8.21 Y 1.8.20
+- Mientras baja una actualización, la cápsula de la batería respira en azul. Cuando termina, la cápsula queda azul
+  y la luz del botón HOME respira hasta que la instalas.
+
+NOVEDADES DE 1.8.19
+- El fondo de noua nx ya se puede elegir: en la 1.8.18 decía que no se podía abrir la imagen.
+
+NOVEDADES DE 1.8.18
+- Trae un fondo de pantalla de noua nx. Se copia a la carpeta wallpapers de la tarjeta, y la primera vez que arranca noua nx es el fondo
+  del inicio y de la pantalla de bloqueo. Puedes cambiarlo cuando quieras en Ajustes > Pantalla de inicio.
 
 NOVEDADES DE 1.8.17
 - Si no tienes clave para actualizar desde tu computadora, las actualizaciones se buscan en GitHub (nouamx/noua-nx).

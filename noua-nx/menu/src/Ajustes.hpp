@@ -17,6 +17,7 @@ struct Ajustes {
     bool alfabetico = false, alfabeticoHb = true; // los juegos y, aparte, los homebrew: por nombre, o los más recientes primero
     int vistaBloqueo = 2;                          // 0 el juego, 1 la pantalla de inicio, 2 el color del tema, 3 la foto
     bool fotoInicio = false;                       // la foto también (o solo) es el fondo del inicio
+    bool fondoNoua = false;                        // el wallpaper de noua nx ya se copió a la carpeta wallpapers
     std::string foto;                              // de dónde salió; lista para usarse está en kFondo
     bool bloqueo = true, movimiento = true, reloj24 = true, ampm = true, sonidos = true;
     bool soloBloquea = false;                    // el botón de bloqueo: primero bloquea y otra vez apaga (también la lee el servicio)
