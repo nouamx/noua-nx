@@ -1,5 +1,6 @@
 // noua nx: une la pantalla (Ui) con el Switch.
 #pragma once
+#include "Luz.hpp"
 #include "Ui.hpp"
 #include "Audio.hpp"
 #include "Library.hpp"
@@ -63,6 +64,8 @@ private:
     bool colores(const noua::Elem& e, noua::C out[2]) override;
     Ficha ficha(const Elem& e) override;
     Estado estado() override;
+    std::uint64_t milis() override { return noua::Luz::ms(); }
+    std::function<bool()> camino() { return [this] { return m_ota == Ota::Hay || m_ota == Ota::Bajando || m_ota == Ota::Lista; }; } // las filas que llevan a actualizar, en azul
     std::uint64_t abierto() override;
     std::string nombreAbierto() override;
     bool lanzar(const Elem& e) override;
@@ -123,7 +126,7 @@ private:
     void ajEnergia();
     void ajCaratulas();
     void ajActualizar();
-    void ajAcerca();
+    void ajAcerca(bool entra = true); // entra: viene de afuera (busca actualización); false: regresa de un subpanel o se refresca
     void reiniciar();
     void pedirClave();
     void ponerTema();
@@ -177,6 +180,7 @@ private:
     std::string m_borraNombre;
     bool m_listasOtra = false;
     float m_listasEn = -1;
+    float m_calma = 0;  // cuánto lleva esperando a que la pantalla se quede quieta
 
     bib::AccountUidLike m_uid;
     struct Persona { bib::AccountUidLike uid; std::string nombre; std::unique_ptr<nxui::Texture> foto; };
@@ -187,6 +191,11 @@ private:
     struct Rapido { bib::QuickStatus q; int vol = -1, tope = 0; AudioTarget sal = AudioTarget_Speaker; };
     void medir();
     void ajRapido();
+    void ajJuegos();
+    void moverRapida(const std::string& k, const std::string& a);
+    std::vector<std::string> ordenRapido() const;
+    Fila filaRapida(const std::string& k);
+    std::string m_mueve;                       // Panel rápido: la opción que se está moviendo
     // La foto del usuario como fondo
     struct Foto { std::string ruta, nombre; bool captura = false; std::unique_ptr<nxui::Texture> t; };
     struct Cruda { std::vector<std::uint8_t> px; int w = 0, h = 0; std::string ruta; };
@@ -194,7 +203,6 @@ private:
     void verFondo();                           // pasa lo elegido a la pantalla y pide la foto si hace falta
     void usarFoto(bool inicio);
     void fondoNoua(bool primera);
-    void ledHome(bool prende);
     void ponerFoto(const std::string& ruta, bool inicio);
     void ajFotos(bool inicio);
     void pasoFotos();
@@ -214,6 +222,7 @@ private:
     bool m_repasa = false;                     // volver a armar las listas al cerrar las opciones
     std::uint64_t m_antesOcultos = 0;          // lo que estaba elegido antes de ver los ocultos
     void apagar();
+    void energia();
     void oirVolumen(float dt);
     Fila filaVolumen();
     float m_volEn = 0;
@@ -245,6 +254,20 @@ private:
     int m_otaVisto = -1;
     std::atomic<bool> m_otaCorta{false};
     bool m_otaCallada = false;
+    bool m_acercaRapido = false;  // Acerca se abrió desde el panel rápido: B vuelve ahí, no a Ajustes
+    std::string m_actRapido;      // Actualizaciones, igual: la opción del panel rápido de donde se vino; vacío, de Acerca
+    void abrirRapido(const std::string& en) { // y queda elegida la opción de donde se salió
+        refrescaRapido();
+        auto r = panelRapido();
+        int i = 0;
+        for (size_t k = 0; k < r.size(); ++k) if (r[k].nombre == en) i = static_cast<int>(k);
+        m_ui.abrirPanel("Panel rápido", std::move(r), false);
+        m_ui.elegirFila(i);
+    }
+    bool m_otaAcerca = false; // la búsqueda al entrar a Acerca: no cuenta como intento del día
+    float m_otaOtraVez = 0;                    // la búsqueda del día falló: cuándo intentarlo de nuevo
+    std::atomic<int> m_dia{0};                 // hoy, aaaammdd
+    noua::Luz m_luz;                           // la del botón HOME: avisa de las actualizaciones
 };
 
 } // namespace noua

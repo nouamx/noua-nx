@@ -13,6 +13,9 @@ conservan como estaban.
 - **SwitchU**, de PoloNX, <https://github.com/PoloNX/SwitchU>, GPL-3.0: el proyecto del que partieron HomeNX y
   CardsNX. A su vez se inspiró en **uLaunch**, de XorTroll, <https://github.com/XorTroll/uLaunch>.
 
+- La luz del botón HOME de la Switch Lite (`menu/src/Luz.hpp`) usa el mismo pin y la misma forma de hacerla respirar
+  que **JKSV-BACAN**, de ohquebacan, <https://github.com/ohquebacan/JKSV-BACAN>, GPL-3.0, y **Lite-LED+**.
+
 ## Bibliotecas
 
 | Componente | Autor | Licencia |

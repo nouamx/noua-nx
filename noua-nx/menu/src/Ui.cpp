@@ -374,8 +374,9 @@ void Ui::listas(std::vector<Elem> j, std::vector<Elem> h, std::vector<Elem> s) {
             for (Muelle* q : {&t.x, &t.y, &t.w, &t.h, &t.o, &t.m, &t.cw, &t.ch, &t.wh}) q->fija(q->t);
 }
 
-void Ui::elegir(std::uint64_t id) {
+void Ui::elegir(std::uint64_t id, int pagina) {
     for (int p = 0; p < 3; ++p)
+        if (pagina < 0 || p == pagina)
         for (size_t i = 0; i < m_pag[p].size(); ++i)
             if (m_pag[p][i].id == id) {
                 if (m_p != p) { m_p = p; armar(); }
@@ -464,7 +465,7 @@ void Ui::colocar() {
 void Ui::aviso(const std::string& s) { m_aviso = s; m_avisoT = 2.4f; m_avisoE.t = 1; }
 
 bool Ui::animando() const {
-    if ((m_panel.abierto && m_casP < kCasPFin) || (m_menu.abierto && m_casM < kCasMFin) || m_g > Gesto::Muerto || std::fabs(m_panel.vel) > 8 || m_lanza > 0 || m_vuelve > 0 || m_fm < 1 || m_avisoT > 0 || !m_avisoE.quieto(.01f) || !m_panel.e.quieto(.0008f) || !m_menu.e.quieto(.0008f) || !m_panel.b.quieto(.0008f) || !m_bat.quieto(.004f) || !m_cap.quieto(.003f) || !m_menu.b.quieto(.0008f) || (m_tibias < 12 && !panelVisible() && !m_bloq)
+    if ((m_panel.abierto && m_casP < kCasPFin) || (m_menu.abierto && m_casM < kCasMFin) || m_g > Gesto::Muerto || std::fabs(m_panel.vel) > 8 || m_lanza > 0 || m_vuelve > 0 || m_fm < 1 || m_avisoT > 0 || !m_avisoE.quieto(.01f) || !m_panel.e.quieto(.0008f) || !m_menu.e.quieto(.0008f) || !m_panel.b.quieto(.0008f) || !m_panel.g.quieto(.0008f) || !m_bat.quieto(.004f) || !m_cap.quieto(.003f) || !m_menu.b.quieto(.0008f) || (m_tibias < 12 && !panelVisible() && !m_bloq)
         || !m_panel.fo.y.quieto() || !m_panel.fo.x.quieto() || !m_menu.fo.y.quieto() || !m_foD.y.quieto() || !m_foD.x.quieto()
         || !m_lev.quieto(.004f) || !m_gel.quieto(.01f) || !m_gsx.quieto(.1f) || !m_gsy.quieto(.1f) || !m_barL.quieto(.01f) || m_barT > 0
         || lejos(m_tono, m_tonoT) > .004f || lejos(m_tono2, m_tono2T) > .004f
@@ -485,7 +486,46 @@ bool Ui::escenaQuieta() const {
 
 // ---------------------------------------------------------------- paneles
 
+void Ui::abrirAjustes(std::vector<Fila> s) {
+    const bool ya = m_panel.grande && (m_panel.abierto || m_panel.e.v > .5f); // (B lo acaba de cerrar para volver aquí)
+    const int n = static_cast<int>(s.size());
+    int i = ya ? m_lado.i : -1;
+    if (i < 0 || i >= n) { i = 0; while (i + 1 < n && s[static_cast<size_t>(i)].clase == Fila::Dato) ++i; }
+    for (int k = 0; k < n; ++k) {
+        Fila& f = s[static_cast<size_t>(k)];
+        f.queda = true;
+        f.callada = true;
+        if (f.clase == Fila::Dato) continue;
+        f.pulsa = [this, k, va = std::move(f.pulsa)] {
+            m_lado.i = k;
+            for (size_t q = 0; q < m_lado.f.size(); ++q) m_lado.f[q].activa = static_cast<int>(q) == k;
+            m_entraAj = true;
+            if (va) va();
+            m_entraAj = false;
+        };
+    }
+    m_lado.f = std::move(s);
+    m_lado.i = i;
+    m_panel.grande = true;
+    m_panel.g.t = 1;
+    m_mudo = ya;
+    abrirSeccion();
+    m_mudo = false;
+    m_panel.enLado = true;
+}
+void Ui::abrirSeccion() {
+    if (m_lado.i < 0 || m_lado.i >= static_cast<int>(m_lado.f.size())) return;
+    const Fila f = m_lado.f[static_cast<size_t>(m_lado.i)];
+    if (f.pulsa) f.pulsa();
+}
+R Ui::finPanel() const {
+    const float x = m_panel.izq ? 28 : W - 428, g = std::clamp(m_panel.g.v, 0.f, 1.05f);
+    return {mez(x, 56.f, g), mez(28.f, 100.f, g), mez(400.f, W - 112.f, g), mez(664.f, 524.f, g)}; // grande: como la información de un juego
+}
+
 void Ui::abrirPanel(std::string titulo, std::vector<Fila> f, bool izq, std::function<void()> atras) {
+    if (!m_entraAj && !m_panel.abierto && m_panel.e.v < .5f) { m_panel.grande = m_panel.enLado = false; m_panel.g.fija(0); } // abre de nuevo: el de siempre
+    if (m_panel.grande) izq = false;
     const bool mismo = m_panel.abierto && m_panel.titulo == titulo;
     const int i = mismo ? std::min<int>(m_panel.i, std::max<int>(0, static_cast<int>(f.size()) - 1)) : 0;
     const bool cambia = !m_panel.abierto && m_panel.e.v > .9f && m_panel.izq == izq; // de un panel a otro: sin salir
@@ -494,6 +534,7 @@ void Ui::abrirPanel(std::string titulo, std::vector<Fila> f, bool izq, std::func
         m_panel.e.fija(0); m_panel.b.fija(0);
         m_casP = 0; }
     m_panel.atras = std::move(atras);
+    m_panel.tecla = nullptr;
     m_panel.titulo = std::move(titulo);
     m_panel.f = std::move(f);
     m_panel.izq = izq;
@@ -507,7 +548,8 @@ void Ui::abrirPanel(std::string titulo, std::vector<Fila> f, bool izq, std::func
         m_copiaP = -1;
         for (size_t k = 0; k < m_panel.f.size(); ++k)
             if (m_panel.f[k].activa) m_panel.i = static_cast<int>(k);
-        con.sonido("show_modal");
+        if (m_panel.grande) m_casP = 0; // otra sección: sus renglones llegan uno tras otro
+        if (!m_mudo) con.sonido("show_modal");
     }
     while (m_panel.i + 1 < static_cast<int>(m_panel.f.size()) && m_panel.f[static_cast<size_t>(m_panel.i)].clase == Fila::Dato) ++m_panel.i;
     m_bat.t = m_panel.titulo == "Panel rápido";
@@ -541,7 +583,9 @@ void Ui::pulsaFila(Panel& p) {
     if (p.i < 0 || p.i >= static_cast<int>(p.f.size())) return;
     const Fila f = p.f[static_cast<size_t>(p.i)]; // copia: la acción puede cambiar el panel
     if (f.clase == Fila::Dato) return;
+    if (&p == &m_panel) p.enLado = false;
     if (f.clase == Fila::Barra) return;
+    if (f.clase == Fila::Valor && f.agarra && f.pulsa) { f.pulsa(); return; }
     if (f.clase == Fila::Valor) { if (f.cambia) f.cambia(1); else if (f.pulsa) f.pulsa(); if (!f.callada) con.sonido("navigation"); return; }
     if (f.clase == Fila::Accion && !f.queda) { p.abierto = false; p.e.t = 0; }
     if (f.clase == Fila::Interruptor) { // suena según cómo quedó
@@ -554,23 +598,73 @@ void Ui::pulsaFila(Panel& p) {
     colocar();
 }
 
+// Los botones seguidos se acomodan en renglones de hasta cuatro, repartidos parejo (cinco: tres y dos).
+// ini: dónde empieza el renglón de cada uno; cnt: cuántos lleva. Lo que no es botón queda en -1 y 0.
+static void renglones(const std::vector<Fila>& f, std::vector<int>& ini, std::vector<int>& cnt) {
+    const int n = static_cast<int>(f.size());
+    ini.assign(f.size(), -1);
+    cnt.assign(f.size(), 0);
+    for (int i = 0; i < n;) {
+        if (!f[static_cast<size_t>(i)].icono) { ++i; continue; }
+        int j = i;
+        while (j < n && f[static_cast<size_t>(j)].icono && (j == i || !f[static_cast<size_t>(j)].separa)) ++j;
+        const int total = j - i, filas = (total + 3) / 4;
+        for (int r = 0, k = i; r < filas; ++r) {
+            const int c = total / filas + (r < total % filas ? 1 : 0);
+            for (int q = 0; q < c; ++q) { ini[static_cast<size_t>(k + q)] = k; cnt[static_cast<size_t>(k + q)] = c; }
+            k += c;
+        }
+        i = j;
+    }
+}
+
 void Ui::panelBoton(Panel& p, Boton b) {
     const int n = static_cast<int>(p.f.size());
     p.libre = false;
     auto cerrar = [&] { p.abierto = false; p.e.t = 0; con.sonido("hide_modal"); };
     const auto boton_ = [&](int i) { return i >= 0 && i < n && p.f[static_cast<size_t>(i)].icono; };
+    std::vector<int> ini, cnt;
+    renglones(p.f, ini, cnt);
+    const auto junto = [&](int i, int j) { return boton_(i) && boton_(j) && ini[static_cast<size_t>(i)] == ini[static_cast<size_t>(j)]; }; // en el mismo renglón
+    if (&p == &m_panel && !p.enLado && p.tecla) { const auto t = p.tecla; if (t(b)) return; }
+    if (&p == &m_panel && p.grande) { // grande: las secciones a la izquierda
+        const int nl = static_cast<int>(m_lado.f.size());
+        const bool algo = std::any_of(p.f.begin(), p.f.end(), [](const Fila& f) { return f.clase != Fila::Dato; });
+        if (p.enLado) {
+            if (nl && (b == Boton::Arr || b == Boton::Aba)) {
+                int k = m_lado.i;
+                for (int q = 0; q < nl; ++q) {
+                    k = (k + (b == Boton::Aba ? 1 : nl - 1)) % nl;
+                    if (m_lado.f[static_cast<size_t>(k)].clase != Fila::Dato) break;
+                }
+                con.sonido("navigation");
+                m_lado.i = k;
+                m_mudo = true;
+                abrirSeccion();
+                m_mudo = false;
+                p.enLado = true;
+            } else if ((b == Boton::A || b == Boton::Der) && algo) { p.enLado = false; con.sonido("navigation"); }
+            else if (b == Boton::B || b == Boton::Home) cerrar();
+            return;
+        }
+        const Fila* f = p.i >= 0 && p.i < n ? &p.f[static_cast<size_t>(p.i)] : nullptr;
+        const bool primero = !junto(p.i, p.i - 1);
+        if (b == Boton::Izq && f && primero && !(f->cambia && !f->icono)) { p.enLado = true; con.sonido("navigation"); return; }
+        if (b == Boton::B && !p.atras) { p.enLado = true; con.sonido("hide_modal"); return; }
+        if (b == Boton::Home) { cerrar(); return; }
+    }
     if (n && (b == Boton::Arr || b == Boton::Aba)) {
         const bool baja = b == Boton::Aba;
-        while (boton_(p.i) && boton_(p.i + (baja ? 1 : -1))) p.i += baja ? 1 : -1; // los botones son un solo renglón
+        if (boton_(p.i)) p.i = baja ? ini[static_cast<size_t>(p.i)] + cnt[static_cast<size_t>(p.i)] - 1 : ini[static_cast<size_t>(p.i)]; // cada renglón de botones es uno
         for (int k = 0; k < n; ++k) { // los datos no se eligen
             p.i = (p.i + (b == Boton::Aba ? 1 : n - 1)) % n;
             if (p.f[static_cast<size_t>(p.i)].clase != Fila::Dato) break;
         }
-        while (!baja && boton_(p.i) && boton_(p.i - 1)) --p.i; // siempre se entra por el primero
+        if (boton_(p.i)) p.i = ini[static_cast<size_t>(p.i)]; // siempre se entra por el primero
         con.sonido("navigation");
     } else if (boton_(p.i) && (b == Boton::Izq || b == Boton::Der)) {
         const int q = p.i + (b == Boton::Der ? 1 : -1);
-        if (boton_(q)) { p.i = q; con.sonido("navigation"); }
+        if (junto(p.i, q)) { p.i = q; con.sonido("navigation"); }
     } else if (n && (b == Boton::Izq || b == Boton::Der)) {
         const Fila f = p.f[static_cast<size_t>(p.i)]; // copia: cambiarla puede rehacer el panel
         if (f.cambia) { if (f.clase == Fila::Barra) tocaBarra(&p, p.i); f.cambia(b == Boton::Der ? 1 : -1); if (!f.callada) con.sonido("navigation"); }
@@ -1012,9 +1106,9 @@ void Ui::dedoMueve(float x, float y, float dt) {
         else if (m_gBarra.p && lado) m_g = Gesto::Barra;
         else if (m_menu.abierto) {}
         else if (m_panel.abierto) {
-            const float px = m_panel.izq ? 28 : W - 428;
-            if (!lado && m_g0x >= px && m_g0x < px + 400) { m_g = Gesto::Lista; m_gBase = m_panel.desp + dy; m_panel.libre = true; }
-            else if (lado && (dx < 0) == m_panel.izq) m_g = Gesto::Panel;
+            const R fp = finPanel();
+            if (!lado && m_g0x >= fp.x && m_g0x < fp.x + fp.w) { m_g = Gesto::Lista; m_gBase = m_panel.desp + dy; m_panel.libre = true; }
+            else if (lado && (dx < 0) == m_panel.izq && !m_panel.grande) m_g = Gesto::Panel;
         } else if (m_det) { if (dy > 0 && !lado) { m_g = Gesto::Nada; return opciones(Boton::B); } }
         else if (m_g0y >= 630) { if (lado && m_g0x >= 100 && m_g0x < 112 + m_dockAncho) { m_g = Gesto::Dock; m_dockDed = x; } }
         else if (n > 0 && lado && !m_todo) m_g = Gesto::Fila;
@@ -1155,6 +1249,7 @@ void Ui::paso(float dt) {
         }
         else { p->e.paso(dt, va ? 250 : 300, va ? .74f : .95f); p->b.paso(dt, va ? 185 : 300, va ? .77f : .95f); } }
         if (p->e.quieto(.0008f) && m_g != Gesto::Panel) p->tirado = false;
+        if (p == &m_panel) { if (quietud) p->g.fija(p->g.t); else p->g.paso(dt, 230, .86f); }
         pasoFoco(p->fo, dt);
     }
     dt = dtodo;
@@ -1454,10 +1549,11 @@ void Ui::capsulaEstado(Lienzo& l, float a, float sube, float pista, bool cristal
     const float bw = l.ancho(e.bateria, F18), cw = ini + 24 + 14 + bw + 14 + 31 + 20, x = W - 56 - cw, cy = 56 + sube;
     const float g = m_bloqE.v > .005f ? std::clamp(m_cap.s * -.45f, -4.f, 4.f) : 0;
     if (cristal) vidrio(l, m_rE = {x, 32 + sube - g / 2, cw, 48 + g}, 24 + g / 2, .36f, 0, a);
-    m_respira = cristal && e.descarga >= 0 && e.descarga < 1;
-    if (cristal && e.descarga >= 0) { // la actualización: la cápsula respira en azul mientras baja; ya lista, azul fija
+    m_respira = cristal && ((e.descarga >= 0 && e.descarga < 1) || (e.nueva && e.descarga < 0));
+    if (cristal && (e.descarga >= 0 || e.nueva)) { // la actualización: dos destellos si hay una nueva; respira mientras baja; ya lista, azul fija
         const R b = {m_rE.x + 1.5f, m_rE.y + 1.5f, m_rE.w - 3, m_rE.h - 3};
-        const float pulso = .5f - .5f * std::cos(m_reloj * 6.2831853f / 2.4f), az = e.descarga >= 1 ? .62f : .16f + .34f * pulso;
+        const std::uint64_t ms = con.milis(), f = ms % 2400, sube = f < 1200 ? f : 2400 - f, n = ms % 2500; // igual que la luz de HOME: mismo reloj y misma forma
+        const float pulso = e.descarga < 0 ? ((n < 120 || (n >= 260 && n < 380)) ? 1.f : 0.f) : (8 + 247.f * sube / 1200) / 255, az = e.descarga >= 1 ? .62f : .16f + .34f * pulso;
         l.caja(m_rE, {.16f, .48f, 1, az * a}, m_rE.h / 2);
         l.contorno(b, {.62f, .80f, 1, (e.descarga >= 1 ? .7f : .2f + .3f * pulso) * a}, b.h / 2, 1.5f);
     }
@@ -1482,7 +1578,7 @@ void Ui::dibujaArriba(Lienzo& l) {
             const std::string n = recorta(l, q->nombre, F24, 420);
             l.texto(n, (W - l.ancho(n, F24)) / 2, 56, F24, {1, 1, 1, lim(m_nombre.v)});
         }
-    capsulaEstado(l, bl || (hay && !m_panel.izq) ? 0 : 1, 0, m_cap.v);
+    capsulaEstado(l, bl ? 0 : hay && !m_panel.izq ? (m_panel.abierto ? lim((m_panel.g.v - .6f) / .4f) : 0) : 1, 0, m_cap.v); // con Ajustes en grande, en su lugar
 }
 
 static const char* const kPestanas[3] = {"Juegos", "Homebrew", "Sistema"};
@@ -1512,7 +1608,7 @@ void Ui::dock(Lienzo& l, R r, float a) { // lo que lleva dentro la barra, que si
 void Ui::dibujaAbajo(Lienzo& l) {
     const C osc{.043f, .059f, .086f, 1}, chip{1, 1, 1, .9f};
     mideDock(l);
-    const float a = lim(1 - m_dv.v * 1.6f);
+    const float a = lim(1 - m_dv.v * 1.6f) * (m_panel.grande && panelVisible() ? 1 - lim(m_panel.g.v) : 1); // Ajustes en grande: abajo solo B y A
     if (a > .01f) {
         if (m_bloqE.v <= .005f) { // al desbloquear, la pone el bloqueo
             const R r = tarjetaBloqueo();
@@ -1529,7 +1625,8 @@ void Ui::dibujaAbajo(Lienzo& l) {
     struct Pista { const char* k; const char* t; bool no; Boton b; };
     const Elem* e = actual();
     const std::string menos = m_p == 1 ? verOcultos ? "Sin ocultos" : "Ver ocultos" : recorta(l, con.nombreMenos(), F18, 160);
-    const std::vector<Pista> p = m_det ? (m_edita ? std::vector<Pista>{{"‹", "", false, Boton::Izq}, {"›", "Cambiar imagen", false, Boton::Der}, {"A", "Listo", false, Boton::A}} : std::vector<Pista>{{"A", "Elegir", false, Boton::A}, {"B", "Volver", false, Boton::B}})
+    const bool aj = m_panel.grande && m_panel.abierto;
+    const std::vector<Pista> p = aj ? std::vector<Pista>{{"B", "Cancelar", false, Boton::B}, {"A", "Confirmar", false, Boton::A}} : m_det ? (m_edita ? std::vector<Pista>{{"‹", "", false, Boton::Izq}, {"›", "Cambiar imagen", false, Boton::Der}, {"A", "Listo", false, Boton::A}} : std::vector<Pista>{{"A", "Elegir", false, Boton::A}, {"B", "Volver", false, Boton::B}})
         : std::vector<Pista>{{"X", "Cerrar", !con.abierto(), Boton::X}, {"Y", m_todo ? "Ver fila" : "Ver todo", false, Boton::Y},
                              {"−", menos.c_str(), m_p == 1 && !ocultos, Boton::Menos}, {"+", "Opciones", !e || e->tipo == Tipo::Sistema, Boton::Mas}};
     float x = W - 56;
@@ -1559,6 +1656,10 @@ void Ui::dibujaFila(Lienzo& l, Panel& p, int i, R r, float a) {
     if (f.roja) {
         esmerilRojo(l, r, a);
         txt = alfa(kBlanco, a);
+    }
+    if (f.azul && f.azul()) { // el camino a la actualización
+        if (!f.activa) l.caja(r, {.16f, .48f, 1, .34f * a}, 22);
+        l.contorno(r, {.62f, .80f, 1, .75f * a}, 22, 1.5f);
     }
     if (f.pinta && f.num) { // barra ancha, pintada con los colores que da
         const float v = lim(f.num() / 100.f), bw = r.w - 36, by = r.y + 52;
@@ -1611,13 +1712,24 @@ void Ui::dibujaFila(Lienzo& l, Panel& p, int i, R r, float a) {
         if (f.cambia) m_barras.push_back({{d - bl - 14, r.y, bl + 32, r.h}, &p, i, d - bl, bl});
     }
     if (f.clase == Fila::Interruptor && f.si) { interruptor(l, d, cy, f.si(), alfa(txt, 1 / std::max(.01f, a)), a); der -= 68; }
+    if (f.progreso) { // la descarga: cuánto va, y una barra fina abajo
+        const float v = f.progreso();
+        if (v >= 0) {
+            const std::string t = v >= 1 ? "Lista" : std::to_string(static_cast<int>(v * 100)) + " %";
+            l.texto(t, d - l.ancho(t, F18), cy - 6, F18, alfa(txt, .92f));
+            der -= l.ancho(t, F18) + 14;
+            const R b{x, r.y + r.h - 13, d - x, 5};
+            l.caja(b, alfa(txt, .18f), 2.5f);
+            l.caja({b.x, b.y, std::max(5.f, b.w * lim(v)), b.h}, {.45f, .70f, 1, a}, 2.5f);
+        }
+    }
     if ((f.clase == Fila::Valor || f.clase == Fila::Dato) && f.dice) {
         const std::string v = recorta(l, f.dice(), F18, 190);
         l.texto(v, d - l.ancho(v, F18), cy, F18, alfa(txt, .92f));
         der -= l.ancho(v, F18) + 14;
     }
     const std::string n = recorta(l, f.nombre, F20m, der - x);
-    if (f.sub.empty()) l.texto(n, x, cy, F20m, txt);
+    if (f.sub.empty()) l.texto(n, x, f.progreso ? cy - 6 : cy, F20m, txt); // con barra: un poco arriba
     else {
         l.texto(n, x, cy - 12, F20m, txt);
         l.texto(recorta(l, f.sub, F16, der - x), x, cy + 13, F16, alfa(txt, .9f));
@@ -1634,7 +1746,9 @@ void Ui::dibujaBoton(Lienzo& l, Panel& p, int i, R r, float a) {
     const Fila& f = p.f[static_cast<size_t>(i)];
     const bool si = f.si && f.si();
     const C c = si ? alfa(kTinta, a) : letra(a);
-    l.caja(gel(r, 2), si ? C{.95f, .96f, .98f, .94f * a} : C{1, 1, 1, .13f * a}, 22);
+    if (f.roja) esmerilRojo(l, {r.x - 5, r.y - 5, r.w + 10, r.h + 10}, a); // apagar: también de botón, en rojo
+    else if (f.azul && f.azul()) { l.caja(gel(r, 2), {.16f, .48f, 1, .45f * a}, 22); l.contorno(gel(r, 2), {.62f, .80f, 1, .75f * a}, 22, 1.5f); } // el camino a la actualización
+    else l.caja(gel(r, 2), si ? C{.95f, .96f, .98f, .94f * a} : C{1, 1, 1, .13f * a}, 22);
     const bool dice = r.w > 150; // con lugar, también su nombre
     const float wt = dice ? l.ancho(f.nombre, F20m) + 12 : 0, x = r.x + (r.w - 39 - wt) / 2;
     if (std::string(f.icono) != "wifi") l.icono(f.icono, x + 19.5f, r.y + r.h / 2, 39, c);
@@ -1650,8 +1764,12 @@ void Ui::dibujaPanel(Lienzo& l) { // la cápsula de su esquina se abre hasta ser
     l.capa(1);
     if (m_copiaP < 0 || !escenaQuieta() || m_reloj - m_copiaP > .5f) { l.capturar(); m_copiaP = m_reloj; } // solo si algo cambió atrás
     if (m_panel.abierto) zona({0, 0, W, H}, [this] { m_panel.abierto = false; m_panel.e.t = 0; con.sonido("hide_modal"); });
-    const float x = m_panel.izq ? 28 : W - 428;
-    const R de = m_panel.izq ? m_rU : m_rE, fin{x, 28, 400, 664};
+    const R de = m_panel.izq ? m_rU : m_rE, fin = finPanel();
+    const bool gr = m_panel.grande;
+    constexpr float kLado = 314; // la columna de las secciones (la línea, un poco a la derecha)
+    const float x = gr ? fin.x + kLado + 2 : fin.x; // donde empieza lo de la derecha (crece junto con el cristal)
+    const float cw = gr ? fin.x + fin.w - 24 - (x + 24) : 352;
+    const float tit = fin.y + 46, top = fin.y + 76, bot = fin.y + fin.h; // título, primer renglón y piso
     // Un solo cristal: es la cápsula, que se ensancha un poco antes de bajar hasta ser el panel, y al cerrar vuelve a serlo.
     const float an = m_panel.tirado ? ev : m_panel.b.v, f0 = lim(ev), sale = std::max(0.f, ev - 1);
     R r;
@@ -1684,49 +1802,67 @@ void Ui::dibujaPanel(Lienzo& l) { // la cápsula de su esquina se abre hasta ser
     const float lx = m_panel.tirado ? dx : 0, ly = m_panel.tirado ? dy : 0; // con el dedo sí va montado
     auto lleva = [&](R q) { return R{q.x + lx, q.y + ly, q.w, q.h}; };
     if (e < .005f) { laBateria(); l.capa(0); return; }
-    const bool corta = r.w < fin.w - 1 || r.h < fin.h - 1; // creciendo: lo de adentro no se sale del cristal
+    const bool corta = r.w < fin.w - 1 || r.h < fin.h - 1 || !m_panel.g.quieto(.0008f); // creciendo: lo de adentro no se sale del cristal
     if (corta) l.recorte(&r);
     auto llega = [&](size_t k) { return suave((m_casP - .04f * std::min<size_t>(k, 14)) / .24f); };
-    l.texto(recorta(l, m_panel.titulo, F24, 330 - 100 * bat), x + 34 + dx, 74 + dy, F24, letra(e));
-    float y = 104, foco0 = 0, foco1 = 0;
-    const float alto = 692 - 20 - y;
+    l.texto(recorta(l, m_panel.titulo, F24, cw - 22 - 100 * bat), x + 34 + dx, tit + dy, F24, letra(e));
+    float y = top, foco0 = 0, foco1 = 0;
+    const float alto = bot - 20 - y;
     std::vector<R> rs;
     int botones = 0;
     int grupos = 0, separan = 0;
     for (const Fila& f : m_panel.f) { botones += f.icono != nullptr; grupos += f.grupo; separan += f.separa; }
+    std::vector<int> ini, cnt;
+    renglones(m_panel.f, ini, cnt);
+    auto anchoBoton = [&](size_t i) { return (cw - 10.f * static_cast<float>(cnt[i] - 1)) / static_cast<float>(cnt[i]); }; // cuatro: cuadrados; menos: más anchos
+    float altoBotones = 0;
+    for (size_t i = 0; i < m_panel.f.size(); ++i)
+        if (ini[i] == static_cast<int>(i)) altoBotones += std::min(anchoBoton(i), 80.5f) + 10 + (i == 0 || !m_panel.f[i - 1].icono ? 6 : 0);
     const float titulos = grupos * 36.f + separan * 20.f;
-    const float bw = botones ? (352 - 10.f * (botones - 1)) / botones : 0, bh = std::min(bw, 80.5f); // cuatro: cuadrados; menos: más anchos
-    const float simple = std::clamp((alto - (botones ? bh + 16 : 0) - titulos) / std::max<size_t>(1, m_panel.f.size() - botones - grupos) - .5f, grupos ? 45.f : 51.f, 57.f); // que quepan sin recorrer
+    const float simple = std::clamp((alto - altoBotones - titulos) / std::max<size_t>(1, m_panel.f.size() - botones - grupos) - .5f, grupos ? 45.f : 51.f, 57.f); // que quepan sin recorrer
     for (size_t i = 0; i < m_panel.f.size(); ++i) {
         const Fila& f = m_panel.f[i];
         if (f.separa) y += 20;
         if (f.icono) {
-            const bool primero = !i || !m_panel.f[i - 1].icono, ultimo = i + 1 >= m_panel.f.size() || !m_panel.f[i + 1].icono;
-            if (primero) y += 6;
-            rs.push_back({primero ? x + 24 : rs.back().x + bw + 10, y, bw, bh});
+            const bool primero = ini[i] == static_cast<int>(i), ultimo = static_cast<int>(i) + 1 - ini[i] == cnt[i];
+            const float bw = anchoBoton(i), bh = std::min(bw, 80.5f);
+            if (primero && (i == 0 || !m_panel.f[i - 1].icono)) y += 6;
+            rs.push_back({primero ? x + 24 : rs.back().x + rs.back().w + 10, y, bw, bh});
             if (static_cast<int>(i) == m_panel.i) { foco0 = y; foco1 = y + bh; }
             if (ultimo) y += bh + 10;
             continue;
         }
         const float h = f.grupo ? 36 : f.pinta ? 88 : f.ancha ? 66 : f.foto || f.redonda ? 76 : !f.sub.empty() ? 70 : simple;
-        rs.push_back({x + 24, y, 352, h});
+        rs.push_back({x + 24, y, cw, h});
         if (static_cast<int>(i) == m_panel.i) { foco0 = y; foco1 = y + h; }
         y += h + ((f.foto || f.redonda) && !f.ancha ? 6 : 0) + (f.grupo && &f != &m_panel.f.back() && (&f + 1)->ancha ? 8 : 0);
     }
-    m_panel.tope = std::max(0.f, y - 104 - alto);
+    m_panel.tope = std::max(0.f, y - top - alto);
     if (m_panel.libre) m_panel.desp = std::clamp(m_panel.desp, 0.f, m_panel.tope);
     else {
-        if (foco1 - m_panel.desp > 104 + alto) m_panel.desp = foco1 - 104 - alto;
-        if (foco0 - m_panel.desp < 104) m_panel.desp = foco0 - 104;
+        if (foco1 - m_panel.desp > top + alto) m_panel.desp = foco1 - top - alto;
+        if (foco0 - m_panel.desp < top) m_panel.desp = foco0 - top;
         if (std::none_of(m_panel.f.begin(), m_panel.f.begin() + std::min<std::ptrdiff_t>(m_panel.i, static_cast<std::ptrdiff_t>(m_panel.f.size())), [](const Fila& f) { return f.clase != Fila::Dato; })
-            && foco1 <= 104 + alto) m_panel.desp = 0; // lo primero que se elige: que se vea también lo que lleva arriba
+            && foco1 <= top + alto) m_panel.desp = 0; // lo primero que se elige: que se vea también lo que lleva arriba
     }
-    const float piso = std::min(692.f, r.y + r.h) - 12;
+    const float piso = std::min(bot, r.y + r.h) - 12;
     auto visto = [&](const R& q) { // en las orillas se desvanece
-        const float sale = std::max({0.f, 98 + ly - q.y, q.y + q.h - piso});
+        const float sale = std::max({0.f, top - 6 + ly - q.y, q.y + q.h - piso});
         return e * (1 - lim(sale / (q.h * .4f)));
     };
-    if (m_panel.i < static_cast<int>(rs.size()) && m_panel.f[static_cast<size_t>(m_panel.i)].clase != Fila::Dato) {
+    std::vector<R> ls; // grande: las secciones
+    if (gr) {
+        float yl = top + 10; // un poco abajo, que el título respire
+        constexpr float kFila = 44; // todas a la misma distancia, sin hueco entre grupos
+        for (const Fila& f : m_lado.f) { const float h = f.grupo ? 0 : kFila; ls.push_back({fin.x + 24, yl, kLado - 48, h}); yl += h; }
+    }
+    if (gr && m_panel.enLado && m_lado.i >= 0 && m_lado.i < static_cast<int>(ls.size())) {
+        R q = lleva(ls[static_cast<size_t>(m_lado.i)]);
+        m_rFoco = q;
+        const float g = 5.5f;
+        R z = foco(m_panel.fo, {q.x - g, q.y - g, q.w + 2 * g, q.h + 2 * g});
+        if (e > .02f) dibujaFoco(l, z, 22 + g, e);
+    } else if (m_panel.i < static_cast<int>(rs.size()) && m_panel.f[static_cast<size_t>(m_panel.i)].clase != Fila::Dato) {
         const Fila& f = m_panel.f[static_cast<size_t>(m_panel.i)];
         R q = rs[static_cast<size_t>(m_panel.i)];
         const float g = f.icono ? 4.5f : f.activa ? 5.5f : 0;
@@ -1750,6 +1886,12 @@ void Ui::dibujaPanel(Lienzo& l) { // la cápsula de su esquina se abre hasta ser
         if (m_panel.f[i].separa && q.y > 130) l.caja({q.x + 10, q.y - 11, q.w - 20, 1}, letra(.2f * v), 0);
         if (m_panel.f[i].icono) dibujaBoton(l, m_panel, static_cast<int>(i), q, v);
         else dibujaFila(l, m_panel, static_cast<int>(i), q, v);
+    }
+    if (gr) {
+        l.texto("Ajustes", fin.x + 34 + dx, tit + dy, F30, letra(e));
+        l.caja({x + 4, fin.y + 24, 1, fin.h - 48}, letra(.16f * e), 0);
+        for (size_t k = 0; k < ls.size(); ++k)
+            if (!m_lado.f[k].grupo) dibujaFila(l, m_lado, static_cast<int>(k), lleva(ls[k]), e);
     }
     if (corta) l.recorte(nullptr);
     laBateria();

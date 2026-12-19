@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <map>
 #include <set>
+#include <vector>
 #include <string>
 
 namespace bib {
@@ -17,6 +18,9 @@ struct Ajustes {
     bool alfabetico = false, alfabeticoHb = true; // los juegos y, aparte, los homebrew: por nombre, o los más recientes primero
     int vistaBloqueo = 2;                          // 0 el juego, 1 la pantalla de inicio, 2 el color del tema, 3 la foto
     bool fotoInicio = false;                       // la foto también (o solo) es el fondo del inicio
+    bool luzHome = true;                           // la luz del botón HOME avisa de las actualizaciones
+    int ultimaBusqueda = 0;                        // el día (aaaammdd) en que se buscó la última actualización
+    int fallosBusqueda = 0;                        // búsquedas automáticas fallidas ese día (a las 3 se deja)
     bool fondoNoua = false;                        // el wallpaper de noua nx ya se copió a la carpeta wallpapers
     std::string foto;                              // de dónde salió; lista para usarse está en kFondo
     bool bloqueo = true, movimiento = true, reloj24 = true, ampm = true, sonidos = true;
@@ -28,6 +32,8 @@ struct Ajustes {
     std::set<std::string> fijos, miniaturas, caratulas, enJuegos, ocultos;
     std::string menos, menosNombre;              // el botón −: id o ruta de lo que abre ("" = el menú de homebrew), y cómo se llama
     std::set<std::string> rapido{"brillo", "volumen", "wifi", "avion", "sonidos", "reiniciar", "tema", "orden", "controles", "suspender"}; // lo que sale en el panel rápido
+    std::set<std::string> rapidoBoton{"wifi", "avion", "sonidos", "reiniciar"}; // de eso, lo que va como botón
+    std::vector<std::string> rapidoOrden;        // en qué orden; vacío: como viene
     std::string ultimo;                          // la última tarjeta abierta
     std::string hbRuta, hbPrestado;              // el homebrew abierto y el juego que le presta su memoria
     std::uint64_t huellaNro = 0;

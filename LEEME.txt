@@ -1,5 +1,65 @@
-noua nx 1.8.21
+noua nx 1.8.35
 Pantalla de inicio propia para Nintendo Switch (hecha para sistema 23.0.1 y Atmosphere 1.12.1).
+
+NOVEDADES DE 1.8.35
+- Desbloquear se ve más fluido: la lista de juegos que se relee al despertar ya no rehace las tarjetas a media
+  animación (espera a que termine), y la luz del botón HOME ya no interrumpe al hilo que dibuja la pantalla.
+
+NOVEDADES DE 1.8.34
+- En Homebrew, el botón − muestra los homebrew ocultos ahí mismo, sin saltar a Juegos (pasaba con los que también
+  salen en Juegos).
+
+NOVEDADES DE 1.8.33
+- Si abres Acerca de la consola o Actualizaciones desde el panel rápido, B te regresa al panel rápido (con esa opción
+  elegida). Si los abres desde Ajustes, B te regresa a Ajustes.
+
+NOVEDADES DE 1.8.31
+- Mientras baja una actualización, el panel rápido muestra cómo va, abajo de Apagar (tócala para ir a Actualizaciones).
+- Un camino en azul lleva hasta la actualización: la cápsula de la batería, luego Acerca de la consola (en el panel
+  rápido y en Ajustes), luego Actualizaciones y al final Descargar e instalar o Instalar ahora.
+- Cuando hay una versión nueva, la cápsula da dos destellos azules a la vez que la luz del botón HOME.
+
+NOVEDADES DE 1.8.30
+- Mientras baja una actualización, la cápsula de la batería respira en azul al mismo ritmo que la luz del botón HOME.
+
+NOVEDADES DE 1.8.29
+- Cada vez que entras a Acerca de la consola, noua nx busca actualización por su cuenta. El resultado aparece bajo
+  "Actualizaciones": Buscando…, Tienes la versión más reciente, Hay una versión nueva, o lo que haya fallado.
+
+NOVEDADES DE 1.8.28
+- En Ajustes, el título es más grande y tiene más aire debajo.
+- Las secciones de la izquierda tienen más espacio entre sí, todas a la misma distancia (sin huecos entre grupos).
+- La línea que separa las secciones de la configuración está un poco más a la derecha.
+
+NOVEDADES DE 1.8.27
+- Ajustes reagrupado:
+  noua nx: Apariencia (tema, animaciones, luz de HOME, pantalla de inicio y pantalla de bloqueo), Panel rápido,
+           Juegos y homebrew (orden, carátulas y botón −).
+  Consola: Internet y Bluetooth, Pantalla y sonido, Controles, Energía.
+  General: Usuarios y Acerca de la consola (que ahora también trae Actualizaciones y Fecha y hora).
+
+NOVEDADES DE 1.8.26
+- Ajustes se abre en grande, del tamaño de la información de un juego: las secciones a la izquierda y lo que tiene
+  cada una a la derecha. Abajo solo B Cancelar y A Confirmar.
+- Ajustes > Panel rápido: cada opción puede ir como botón, como acceso o quedar oculta (izquierda o derecha la
+  cambian), y con A la tomas para moverla a donde quieras con arriba y abajo; A otra vez la deja.
+- Los botones del panel rápido se acomodan solos en renglones de hasta cuatro. Apagar también puede ser botón.
+- Íconos nuevos para Bluetooth, tema, orden, animaciones, audífonos, actualizaciones, suspender, acerca y apagar.
+
+NOVEDADES DE 1.8.25
+- Panel rápido: "Acerca de la consola" y el botón rojo "Apagar" siempre están al final. Apagar ofrece reiniciar la
+  consola, reiniciar en hekate o apagar.
+
+NOVEDADES DE 1.8.24
+- La luz del botón HOME solo se ve en el inicio y en el bloqueo; se apaga al abrir un juego o un homebrew y al dormir.
+- La luz del botón HOME se puede activar o desactivar en Ajustes > Apariencia > Luz del botón HOME.
+- noua nx busca actualizaciones solo una vez al día: a las 00:00 si está abierto, o la primera vez que lo abres ese
+  día. Si no hay internet, lo intenta otra vez cada 10 minutos, hasta 3 veces;
+  después solo se busca a mano hasta el día siguiente.
+
+NOVEDADES DE 1.8.22
+- La luz del botón HOME avisa de las actualizaciones, también en la Switch Lite: parpadea si hay una nueva, respira
+  mientras se descarga y se queda fija cuando está lista. El resto del tiempo está apagada.
 
 NOVEDADES DE 1.8.21 Y 1.8.20
 - Mientras baja una actualización, la cápsula de la batería respira en azul. Cuando termina, la cápsula queda azul

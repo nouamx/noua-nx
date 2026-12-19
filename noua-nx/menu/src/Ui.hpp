@@ -67,6 +67,7 @@ struct Estado {
     int carga = 100;
     int senal = 3;                // la del Wi-Fi, de 1 a 3
     float descarga = -1;          // una actualización: de 0 a 1 mientras baja, 1 ya lista; -1 ninguna
+    bool nueva = false;           // hay una versión nueva, todavía sin bajar
 };
 
 struct Fila { // una opción de un panel
@@ -85,6 +86,9 @@ struct Fila { // una opción de un panel
     std::function<C(float)> pinta;        // Barra ancha: su color de 0 a 1
     std::function<void(float)> pon;       // y al tocarla
     bool roja = false;                    // cierra, borra o apaga: en vidrio rojo
+    bool agarra = false;                  // Valor: A hace pulsa (tomarla para moverla) y ← → la cambian
+    std::function<bool()> azul;           // el camino a una actualización: en azul, como la cápsula
+    std::function<float()> progreso;      // una barra fina abajo, de 0 a 1 (1: lista); < 0, nada
 };
 
 class Consola {
@@ -97,6 +101,7 @@ public:
     virtual bool colores(const Elem& e, C out[2]) = 0;    // los de su imagen; false: todavía no se sabe o no tiene
     virtual Ficha ficha(const Elem& e) = 0;
     virtual Estado estado() = 0;
+    virtual std::uint64_t milis() = 0;                    // el reloj del sistema, en ms: el mismo que usa la luz del botón HOME
     virtual std::uint64_t abierto() = 0;                  // la tarjeta del juego en pausa, 0 = ninguno
     virtual std::string nombreAbierto() = 0;
     virtual bool lanzar(const Elem& e) = 0;               // al terminar la animación
@@ -135,7 +140,7 @@ class Ui {
 public:
     explicit Ui(Consola& c) : con(c) {}
     void listas(std::vector<Elem> juegos, std::vector<Elem> homebrew, std::vector<Elem> sistema);
-    void elegir(std::uint64_t id);             // sin animar
+    void elegir(std::uint64_t id, int pagina = -1); // sin animar; pagina: buscarlo solo en esa pestaña
     void volverDeJuego(std::uint64_t id);      // la imagen se encoge hasta su tarjeta
     void boton(Boton b);
     const std::string& panelAbierto() const { static const std::string no; return m_panel.abierto ? m_panel.titulo : no; }
@@ -149,6 +154,9 @@ public:
     void aviso(const std::string& s);
     void jugar(const Elem& e);                // abre, continúa o pregunta antes de cerrar otro
     void abrirPanel(std::string titulo, std::vector<Fila> f, bool izquierda, std::function<void()> atras = nullptr); // atras: lo que hace B
+    void abrirAjustes(std::vector<Fila> secciones);
+    void elegirFila(int i) { if (i >= 0 && i < static_cast<int>(m_panel.f.size())) m_panel.i = i; }
+    void alTeclear(std::function<bool(Boton)> f) { m_panel.tecla = std::move(f); } // del panel abierto; abrir otro lo quita // el panel grande: las secciones a la izquierda y la elegida a la derecha
     const std::string& panel() const { static const std::string nada; return m_panel.abierto ? m_panel.titulo : nada; }
     // El teclado. `f` recibe el texto al terminar; cancelar no avisa.
     void pedirTexto(std::string titulo, std::string guia, std::string inicial, int max, std::function<void(std::string)> f);
@@ -163,6 +171,7 @@ public:
     bool cerrarTodo();                         // true si había algo abierto
     void regresar();                           // no se abrió: de vuelta al menú
     bool animando() const;
+    bool quieta() const { return escenaQuieta(); } // nada se desliza ni se desbloquea
     bool ocupada() const { return m_lanza > 0; }
     void refrescar() { colocar(); }            // cambió algo de lo que se muestra
     const Elem* actual() const;
@@ -201,6 +210,10 @@ private:
         bool tirado = false;     // lo lleva el dedo hacia su orilla
         bool libre = false;      // recorrido con el dedo: no sigue a lo elegido
         std::function<void()> atras;
+        std::function<bool(Boton)> tecla; // si la toma, el panel no hace lo suyo (mover una opción)
+        bool grande = false;     // Ajustes: a toda la pantalla, con sus secciones a la izquierda
+        bool enLado = false;     // grande: lo elegido está en las secciones
+        Muelle g;                // 0 el panel de siempre, 1 grande
     };
     struct Teclado {
         std::string titulo, guia, texto;
@@ -261,6 +274,11 @@ private:
     Tex m_fa = nullptr, m_fb = nullptr;
     float m_fm = 1;
     Panel m_panel, m_menu;
+    Panel m_lado;                 // las secciones de Ajustes
+    bool m_entraAj = false;       // abriendo una sección: el panel sigue grande
+    bool m_mudo = false;          // cambiando de sección con las flechas: sin el sonido de abrir
+    R finPanel() const;           // dónde queda el panel abierto
+    void abrirSeccion();
     Teclado m_tec;
     Muelle m_claro;          // 0 esmerilado, 1 transparente
     int m_cual = -1;

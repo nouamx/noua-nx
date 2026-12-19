@@ -26,10 +26,17 @@ Hecho y probado en una Switch Lite con sistema 23.0.1 y Atmosphère 1.12.1.
 - Botón − personalizable: abre el juego, homebrew o app del sistema que tú elijas.
 - Fondo de pantalla de noua nx incluido, y puedes poner el tuyo desde el Álbum o la carpeta `wallpapers`.
 - Panel rápido personalizable: brillo, volumen, Wi-Fi, modo avión, Bluetooth, tema, reiniciar o entrar a hekate.
+  Cada opción puede ir como botón, como acceso o quedar oculta, en el orden que quieras.
+- Ajustes en grande, con las secciones a la izquierda: Apariencia, Panel rápido, Juegos y homebrew, Internet y
+  Bluetooth, Pantalla y sonido, Controles, Energía, Usuarios y Acerca de la consola.
 - Temas claro, oscuro, automático, adaptativo al juego y personalizado.
 - Homebrew dentro de un juego (con toda la memoria) o sobre el Álbum.
 - Dos paquetes de sonidos (puedes agregar más manualmente).
-- Se actualiza desde la consola.
+- Se actualiza desde la consola: busca una versión nueva una vez al día y cada vez que entras a Acerca de la consola.
+  Un camino en azul (la cápsula de la batería, Acerca de la consola, Actualizaciones) te lleva hasta ella, y el
+  panel rápido muestra cómo va la descarga.
+- La luz del botón HOME avisa de las actualizaciones, también en la Switch Lite: parpadea si hay una nueva, respira
+  mientras se descarga y queda fija cuando está lista. Se activa o desactiva en Ajustes > Apariencia.
 
 ## Instalar
 
