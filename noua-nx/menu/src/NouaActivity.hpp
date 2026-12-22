@@ -60,6 +60,7 @@ private:
     // Consola
     Tex cuadrada(const Elem& e) override;
     Tex alta(const Elem& e) override;
+    Tex soloAlta(const Elem& e) override;
     Tex paisaje(const Elem& e) override;
     bool colores(const noua::Elem& e, noua::C out[2]) override;
     Ficha ficha(const Elem& e) override;
@@ -74,6 +75,7 @@ private:
     void menos() override;
     std::string nombreMenos() override;
     void menuHomebrew();
+    void hbConJuego(const std::string& ruta, const std::string& nombre); // con un juego en pausa: cerrarlo (toda la memoria) o no
 
     std::string puedeAbrir(const Elem& e) override;
     void apariencia(const Elem& e, Arte q, int d) override;
@@ -94,6 +96,7 @@ private:
 
     void dibujar(nxui::Renderer& r);
     void entradas(float dt);
+    void tiempoDeBloqueo();
     void obrero(int i);
     void estadoHilo();
     void hacer(const Pedido& p, Llegada& l);
@@ -226,6 +229,23 @@ private:
     void oirVolumen(float dt);
     Fila filaVolumen();
     float m_volEn = 0;
+    bool m_audctl = false;
+    std::vector<std::string> canciones() const; // las de noua_nx/musica, en orden
+    void ponerMusica();
+    void ponerIdioma();
+    // Arranque rápido (Arranque.hpp): la imagen del inicio al volver de un juego, y la medición de cada arranque.
+    void marca(const char* que);
+    bool sinPendientes();
+    void medir(float dt);
+    std::string m_medidas;                      // " paso=ms" de este arranque
+    float m_imagenesEn = -1, m_quietaEn = -1;
+    bool m_primerCuadro = false, m_medido = false;
+    bool m_pruebas = false;                     // versión de prueba (pruebas.txt): deja elegir el idioma
+    std::atomic<int> m_lengua{0};               // 0 español, 1 inglés, 2 portugués (la fecha la arma otro hilo)                         // empieza, cambia o calla la música según los ajustes          // abierto todo el tiempo: abrirlo y cerrarlo cada 0.12 s atoraba el panel rápido
+    std::uint64_t m_cuadro0 = 0, m_dibujo0 = 0; // para el registro de cuadros lentos
+    int m_subidas = 0;              // imágenes subidas en este cuadro
+    std::vector<std::string> m_lentos; float m_lentosEn = 0;
+    void lento(float msUpd, float msDib);
     std::uint64_t m_medT = 0, m_medC = 0;
     std::string m_medMem, m_medFps;
     std::future<Rapido> m_rapidoJob;
@@ -236,6 +256,9 @@ private:
     std::uint64_t m_susp = 0, m_volverA = 0;
     bool m_corre = false, m_arranque = false, m_despierta = false, m_marcado = false, m_audioOn = false;
     float m_t = 0, m_repite = 0, m_borra = 0;
+    float m_lentoDesde = 0; int m_lentoN = 0; bool m_avisoLento = false; // cuadros lentos con algo en pausa: ¿lo traba?
+    std::uint64_t m_quieta = 0;  // desde cuándo (tick) nadie toca nada en la pantalla de bloqueo
+    bool m_sinAutoSuspender = false; // la de la consola, apagada mientras se ve el bloqueo (ahí manda el tiempo de bloqueo)
     int m_repiteB = -1;
     bool m_toque = false;
     std::function<void()> m_alCerrar;

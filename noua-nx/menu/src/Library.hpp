@@ -44,6 +44,7 @@ struct Game {
     std::uint64_t id = 0;
     std::string name, version, author;
     std::string original;          // renamed (+ > Rename): its real name, which finds its pictures
+    std::string searchAs;          // (forLookup) the name it was renamed to: SteamGridDB is asked with it first
     std::string path;              // a .nro (else it's an installed title)
     std::string action;            // a Nintendo page entry: "eshop", "album", ... (see openSystem)
     bool homebrew = false;
@@ -55,9 +56,10 @@ struct Game {
     int order = 0;                 // the system's order (most recent first)
 };
 
-// Pictures are found by a game's real name, not one it was renamed to.
+// Pictures are found by a game's real name (GameTDB, the eShop); SteamGridDB is
+// asked first with the one the user gave it (searchAs), then with the real one.
 inline Game forLookup(Game g) {
-    if (!g.original.empty()) g.name = g.original;
+    if (!g.original.empty()) { g.searchAs = g.name; g.name = g.original; }
     return g;
 }
 
@@ -157,7 +159,7 @@ struct TitleChoice {
 };
 // Your own pictures: JPG or PNG files put in this folder (up to about 2000 x 2000), first
 // in the card, background and title pictures' choosers.
-inline constexpr const char* kMyPictures = "sdmc:/config/noua-nx/mis-imagenes";
+inline constexpr const char* kMyPictures = "sdmc:/noua_nx/imagenes"; // (Carpetas.hpp)
 std::vector<TitleChoice> myPictures(size_t max);
 // + > Card picture: SteamGridDB's covers (600x900) for the game to choose from.
 std::vector<TitleChoice> coverChoices(const Game& game, const std::string& key, size_t max = 15,

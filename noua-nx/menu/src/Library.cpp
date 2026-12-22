@@ -237,28 +237,39 @@ bool clearEdges(const unsigned char* px, int w, int h) {
 std::string steamGridDbPicture(const Game& game, const std::string& key, const char* kind, const std::string& query,
                                bool clear = false, bool* answered = nullptr, size_t tries = 6) {
     std::string body;
-    for (const auto& [url, thumb] : steamGridDbAssets(steamGridDbGame(game.name, key), key, kind, query, tries, answered)) {
-        if (url.empty() || get(url, body) != 200 || !isPicture(body)) continue;
-        int w = 0, h = 0, ch = 0;
-        stbi_uc* px = decodePicture(reinterpret_cast<const stbi_uc*>(body.data()), static_cast<int>(body.size()), w, h);
-        const bool good = px && (clear ? clearEdges(px, w, h) : !removedNotice(px, w, h));
-        stbi_image_free(px);
-        if (good) return body;
-    }
+    std::vector<std::string> names; // the name the user gave it first, then its real one
+    if (!game.searchAs.empty()) names.push_back(game.searchAs);
+    if (names.empty() || nameKey(game.name) != nameKey(names[0])) names.push_back(game.name);
+    for (const std::string& name : names)
+        for (const auto& [url, thumb] : steamGridDbAssets(steamGridDbGame(name, key), key, kind, query, tries, answered)) {
+            if (url.empty() || get(url, body) != 200 || !isPicture(body)) continue;
+            int w = 0, h = 0, ch = 0;
+            stbi_uc* px = decodePicture(reinterpret_cast<const stbi_uc*>(body.data()), static_cast<int>(body.size()), w, h);
+            const bool good = px && (clear ? clearEdges(px, w, h) : !removedNotice(px, w, h));
+            stbi_image_free(px);
+            if (good) return body;
+        }
     return {};
 }
 
 // Its name, then the part before a colon or dash ("Minecraft: Nintendo Switch
 // Edition" is "Minecraft" on SteamGridDB, with far more pictures).
+// The name the user gave it comes first, with its own shorter part.
 std::vector<Game> searchNames(const Game& game) {
-    std::vector<Game> names{game};
-    for (const char* cut : {": ", " - "}) {
-        const size_t at = game.name.find(cut);
-        if (at != std::string::npos && at > 2) {
-            Game shorter = game;
-            shorter.name = game.name.substr(0, at);
-            names.push_back(std::move(shorter));
-            break;
+    std::vector<Game> names;
+    std::set<std::string> seen;
+    auto add = [&](const std::string& n) {
+        if (n.empty() || !seen.insert(nameKey(n).empty() ? n : nameKey(n)).second) return;
+        Game g = game;
+        g.name = n;
+        g.searchAs.clear();
+        names.push_back(std::move(g));
+    };
+    for (const std::string& full : {game.searchAs, game.name}) {
+        add(full);
+        for (const char* cut : {": ", " - "}) {
+            const size_t at = full.find(cut);
+            if (at != std::string::npos && at > 2) { add(full.substr(0, at)); break; }
         }
     }
     return names;

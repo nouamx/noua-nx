@@ -7,6 +7,7 @@
 #include <comun/version.hpp>
 
 #include "AppletLauncher.hpp"
+#include "Arranque.hpp"
 #include "DebugLog.hpp"
 #include "Library.hpp"
 #include "NouaActivity.hpp"
@@ -129,6 +130,7 @@ void initializeMenuWindow() {
 
 extern "C" void __appInit(void) {
     diag::origin = armGetSystemTick();
+    noua::arranque::g_t0 = diag::origin;
     diag::component = "menu";
     diag::begin("BOOT", "__appInit BEGIN");
     if (lastHeapFailure)
@@ -304,6 +306,7 @@ int main(int, char**) {
         AppletLauncher::restoreHbmenu(); // (el cargador solo se pone para abrir un homebrew)
         AppletLauncher::prepareHbl();
     }
+
 
     nxui::Renderer::setShaderBasePath(std::string(bib::kAssets) + "shaders/");
     nxui::Application::setDiagnosticSink([](const char* fase, bool entrada) {

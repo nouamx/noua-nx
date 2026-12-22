@@ -1587,14 +1587,19 @@ static std::vector<uint64_t> homebrewHostCandidates(uint64_t preferred) {
     std::vector<uint64_t> out;
     std::vector<ExtApplicationRecord> records;
     std::vector<ExtApplicationView> views;
+    // Installed games first; then the cartridge in the slot, so a console with only cartridges
+    // still runs homebrew with all the memory instead of falling back to the Album applet.
     if (listApplicationRecords(records, "hbhost") && queryApplicationViews(records, views, "hbhost"))
-        for (size_t i = 0; i < views.size() && out.size() < 5; ++i) {
-            const uint32_t f = views[i].flags;
-            const uint64_t id = records[i].id;
-            if (id == preferred || (id >> 56) == 0x05) continue; // NRO forwarders: homebrew themselves
-            if ((f & AppViewFlag_CanLaunch) && !(f & AppViewFlag_IsGameCard) && !(f & AppViewFlag_NeedsUpdate))
+        for (const bool card : {false, true})
+            for (size_t i = 0; i < views.size() && out.size() < 5; ++i) {
+                const uint32_t f = views[i].flags;
+                const uint64_t id = records[i].id;
+                if (id == preferred || (id >> 56) == 0x05) continue; // NRO forwarders: homebrew themselves
+                if (!(f & AppViewFlag_CanLaunch) || (f & AppViewFlag_NeedsUpdate)) continue;
+                const bool isCard = (f & AppViewFlag_IsGameCard) != 0;
+                if (isCard != card || (isCard && !(f & AppViewFlag_IsGameCardInserted))) continue;
                 out.push_back(id);
-        }
+            }
     return out;
 }
 

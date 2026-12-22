@@ -24,6 +24,10 @@ struct Ajustes {
     bool fondoNoua = false;                        // el wallpaper de noua nx ya se copió a la carpeta wallpapers
     std::string foto;                              // de dónde salió; lista para usarse está en kFondo
     bool bloqueo = true, movimiento = true, reloj24 = true, ampm = true, sonidos = true;
+    bool verTiempo = true;                       // el tiempo jugado de cada juego
+    int vistaInicio = 0;                         // 0: una tarjeta grande y las demás cuadradas; 1: tarjetas verticales con su carátula
+    bool tocarDesbloquea = true;                 // en la pantalla de bloqueo, tocar la pantalla desbloquea
+    int tiempoBloqueo = 2;                       // en la pantalla de bloqueo, a cuánto se suspende (kTiempoBloqueo); fuera de ella manda la de la consola
     bool soloBloquea = false;                    // el botón de bloqueo: primero bloquea y otra vez apaga (también la lee el servicio)
     std::map<std::string, std::string> sonido;   // de qué paquete es cada uno (los que no están, del seco)
     std::string clave;                           // SteamGridDB
@@ -39,6 +43,11 @@ struct Ajustes {
     std::uint64_t huellaNro = 0;
     long long listas = 0;                        // cuándo se leyeron
     std::string fuente;                          // de dónde se actualiza ("" = la computadora que conteste en la red)
+    bool musica = true;                          // la música de fondo (si hay canciones en noua_nx/musica)
+    int volMusica = 50;                          // 0..100
+    std::string musicaPista;                     // la que sonaba al cerrarse el menú, y en qué segundo: ahí sigue al volver
+    double musicaSeg = 0;
+    std::string idioma;                          // "" = el de la consola; si no, "es", "en" o "pt"
     bool soloLectura = false;                    // modo mínimo: no se toca lo guardado
 
     bool cargar();                               // false: no había (la primera vez)

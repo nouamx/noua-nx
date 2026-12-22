@@ -4,7 +4,7 @@ add_repositories("switch-repo https://github.com/PoloNX/switch-repo.git")
 includes("toolchain/*.lua")
 add_rules("mode.debug", "mode.release")
 
-local version = "1.8.35"
+local version = "1.8.47"
 set_version(version)
 add_requires("libsdl", "libsdl_mixer", "libsdl_ttf", "zlib", "libwebp", "nlohmann_json", "libcurl", "deko3d", {configs = {toolchains = "devkita64"}})
 
@@ -107,7 +107,7 @@ target("menu")
     add_includedirs("comun/include", "menu/src")
     add_packages("nlohmann_json", "libsdl", "libsdl_mixer", "libsdl_ttf", "zlib", "libwebp", "libcurl", "deko3d")
     add_linkgroups("SDL2_ttf", "harfbuzz-subset", "harfbuzz", "freetype", "png16", "bz2", "z", {group = true})
-    add_linkgroups("SDL2_mixer", "FLAC++", "FLAC", "vorbisidec", "ogg", "modplug", "opusurl", "opusfile", "opus", {group = true})
+    add_linkgroups("SDL2_mixer", "FLAC++", "FLAC", "vorbisidec", "ogg", "modplug", "mpg123", "opusurl", "opusfile", "opus", {group = true})
     add_linkgroups("motor", "deko3d", {group = true}) -- juntos: suelto, a veces deko3d queda antes que el motor y no enlaza
     add_syslinks("mbedtls", "mbedx509", "mbedcrypto", "nx", "m")
     add_defines("NOUA_MENU")

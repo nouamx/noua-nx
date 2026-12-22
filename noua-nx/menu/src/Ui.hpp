@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <functional>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace noua {
@@ -96,6 +97,7 @@ public:
     virtual ~Consola() = default;
     virtual Tex cuadrada(const Elem& e) = 0;
     virtual Tex alta(const Elem& e) = 0;
+    virtual Tex soloAlta(const Elem& e) { return alta(e); } // la carátula alta, sin caer en el icono: nullptr si no hay
     virtual Tex paisaje(const Elem& e) = 0;
     virtual Tex foto() = 0;                               // la del usuario; nullptr: no hay o viene en camino
     virtual bool colores(const Elem& e, C out[2]) = 0;    // los de su imagen; false: todavía no se sabe o no tiene
@@ -164,6 +166,7 @@ public:
     bool escribiendo() const { return m_tec.abierto; }
     bool hayTexto() const { return !m_tec.texto.empty(); }
     void tema(int cual, C propio = {}, bool deGolpe = false); // kTransparente, kOscuro...
+    void ponVerticales(bool v) { verticales = v; colocar(); }
     void bloquear(bool suave = false);
     void desbloquear();
     bool bloqueada() const { return m_bloq; }
@@ -186,6 +189,9 @@ public:
     bool enOpciones() const { return m_det; }
     int brilloSim = 100;                       // solo la vista previa
     Bloqueo vista = Bloqueo::Color;            // el fondo de la pantalla de bloqueo
+    bool verTiempo = true;                     // el tiempo jugado bajo el nombre de un juego
+    bool verticales = false;                   // la vista del inicio: tarjetas verticales con su carátula
+    bool tocaDesbloquea = true;                // tocar la pantalla de bloqueo la desbloquea
     bool ampm = true;                          // a.m. o p.m. junto al reloj del bloqueo
     bool quietud = false;                      // sin animaciones
 
@@ -348,7 +354,7 @@ private:
     float abrir() const;
     bool esAbierto(const Elem& e) const;
     const Elem* elemAbierto() const;
-    std::string horas(const Elem& e) const;
+    std::string horas(const Elem& e, bool siempre = false) const; // siempre: también si el usuario lo ocultó (en las opciones)
     void dibujaTarjeta(Lienzo& l, int i, float abre = 0); // abre 0..1: hasta llenar la pantalla
     static Arte arte(Op o) { return o == Miniatura ? Arte::Miniatura : o == Caratula ? Arte::Caratula : Arte::Fondo; }
     static bool esArte(Op o) { return o == Miniatura || o == Caratula || o == Fondo; }
@@ -361,6 +367,8 @@ private:
     void dibujaMenu(Lienzo& l);
     void dibujaBoton(Lienzo& l, Panel& p, int i, R r, float a);
     void dibujaFila(Lienzo& l, Panel& p, int i, R r, float a);
+    void corre(Lienzo& l, const std::string& s, float x, float cy, Fuente f, C c, float w, bool elegida, bool traduce = true);
+    std::unordered_map<std::size_t, std::pair<float, float>> m_corren; // texto que se recorre: cuándo empezó y cuándo se vio
     void zona(R r, std::function<void()> f) { m_zonas.push_back({r, std::move(f)}); }
 };
 

@@ -1,5 +1,68 @@
-noua nx 1.8.35
+noua nx 1.8.47
 Pantalla de inicio propia para Nintendo Switch (hecha para sistema 23.0.1 y Atmosphere 1.12.1).
+
+NOVEDADES DE 1.8.47
+- En las tarjetas verticales, el nombre del juego va en negritas y un poco más grande, como en las horizontales.
+
+NOVEDADES DE 1.8.46
+- En Ajustes, las dos vistas del inicio se llaman "Tarjetas horizontales" y "Tarjetas verticales".
+
+NOVEDADES DE 1.8.45
+- Si un juego u homebrew en pausa sigue trabajando y traba el menú, noua nx lo avisa y dice cómo cerrarlo (X).
+  noua_nx/registro/lentos.txt anota también qué había en pausa.
+
+NOVEDADES DE 1.8.44
+- Puedes ocultar el tiempo de juego bajo el nombre de cada juego: Ajustes > Apariencia > Pantalla de inicio >
+  "Mostrar el tiempo de juego". Sin él, el botón sube a su lugar, en las dos vistas. En las opciones (+) de un
+  juego el tiempo se sigue viendo.
+
+NOVEDADES DE 1.8.43
+- Nueva vista del inicio: tarjetas verticales. Cada juego se ve con su carátula; el elegido es más grande y abajo
+  lleva su nombre, el tiempo jugado y el botón para jugar. Se elige en Ajustes > Apariencia > Pantalla de inicio >
+  Vista ("Tarjetas horizontales", la de siempre, o "Tarjetas verticales"). Sin carátula, se ve su icono.
+
+NOVEDADES DE 1.8.42
+- Se quitó la imagen del inicio que se mostraba un momento al volver de un juego: vuelve la animación de siempre.
+  La medición de cada arranque (noua_nx/registro/arranque.txt) se queda.
+
+NOVEDADES DE 1.8.41
+- Si le cambias el nombre a un juego, sus imágenes se buscan en SteamGridDB con ese nombre (si no encuentra nada,
+  con el original). Al cambiarlo se buscan otra vez; las que elegiste a mano se quedan, y si con el nombre nuevo no
+  hay ninguna, vuelven las de antes. "Elegir imagen" también muestra primero las de tu nombre.
+
+NOVEDADES DE 1.8.40
+- Tiempo de bloqueo: en Ajustes > Pantalla de bloqueo eliges a cuánto se suspende la consola si la dejas en la
+  pantalla de bloqueo sin tocarla (15 s a 10 min, o nunca). Es aparte de "Suspender sola", que sigue mandando en
+  todas las demás pantallas.
+- Desbloquear al tocar: tocar o deslizar el dedo en la pantalla de bloqueo la desbloquea (se puede apagar en el
+  mismo lugar).
+
+NOVEDADES DE 1.8.38
+- Arranque rápido al volver de un juego: al abrirlo se guarda cómo se veía el inicio, y al volver se muestra al
+  instante mientras el menú termina de cargar; luego se funde con el menú real.
+- Cada arranque se mide paso a paso en noua_nx/registro/arranque.txt (pantalla, ajustes, letras, listas, primer
+  cuadro, imágenes y cuando todo queda quieto), para encontrar qué tarda.
+
+NOVEDADES DE 1.8.37
+- Un texto que no cabe en su espacio (por ejemplo "Brightness" junto a la barra de brillo) se recorre poco a poco
+  cuando lo eliges, para leerlo completo; la barra y lo demás conservan su tamaño.
+
+NOVEDADES DE 1.8.36
+- Idiomas: español, inglés y portugués. noua nx toma el de la consola (si es otro, inglés).
+- Carpeta noua_nx en la raíz de la microSD con todo lo que pones tú: sonidos, musica, wallpapers, imagenes (y dentro
+  miniaturas, portadas y fondos) y registro. Lo que tenías en sdmc:/sonidos, sdmc:/wallpapers y
+  config/noua-nx/mis-imagenes se muda solo. Adentro hay un LEEME.txt que explica cada carpeta.
+- Imágenes a mano: pon la miniatura, portada o fondo de un juego en noua_nx/imagenes/miniaturas, portadas o fondos,
+  con el nombre del juego o su ID ("Mario Kart 8 Deluxe.png", "0100152000022000.jpg"). Un homebrew, con el nombre de
+  su .nro. Van antes que las descargadas.
+- Música de fondo: las canciones de noua_nx/musica (.mp3, .ogg, .flac o .wav) suenan en orden aleatorio en el inicio.
+  Se apaga al abrir un juego y al volver sigue donde iba. En Ajustes > Pantalla y sonido: encenderla, su volumen y
+  pasar a otra canción.
+- Homebrew con toda la memoria también si solo tienes juegos en cartucho (se usa el cartucho puesto). Con un juego en
+  pausa, el menú homebrew pregunta si cerrarlo para abrirse con toda la memoria o abrirse sin cerrarlo.
+- Menos tirones: los iconos de los paneles se leen antes de abrirlos, el volumen ya no abre el servicio de audio a
+  cada rato y a media animación se sube una sola imagen por cuadro. Los cuadros lentos se anotan en
+  noua_nx/registro/lentos.txt.
 
 NOVEDADES DE 1.8.35
 - Desbloquear se ve más fluido: la lista de juegos que se relee al despertar ya no rehace las tarjetas a media
