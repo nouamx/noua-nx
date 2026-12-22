@@ -383,6 +383,7 @@ void Ui::elegir(std::uint64_t id, int pagina) {
         if (pagina < 0 || p == pagina)
         for (size_t i = 0; i < m_pag[p].size(); ++i)
             if (m_pag[p][i].id == id) {
+                if (p == 1 && sinHomebrew) continue; // (su pestaña no se ve)
                 if (m_p != p) { m_p = p; armar(); }
                 m_sel[p] = static_cast<int>(i);
                 colocar();
@@ -711,6 +712,7 @@ void Ui::mover(int d) {
 }
 void Ui::pagina_(int d) {
     m_p = (m_p + d + 3) % 3;
+    if (m_p == 1 && sinHomebrew) m_p = (m_p + (d < 0 ? -1 : 1) + 3) % 3;
     con.sonido("tab_transition");
     armar();
     colocar();
@@ -1663,7 +1665,7 @@ static const char* const kPestanas[3] = {"Juegos", "Homebrew", "Sistema"};
 void Ui::mideDock(Lienzo& l) {
     if (m_dockListo) return;
     float x = 111;
-    for (int i = 0; i < 3; ++i) { m_dockX[i] = x; m_dockW[i] = l.ancho(kPestanas[i], F20m) + 48; x += m_dockW[i]; }
+    for (int i = 0; i < 3; ++i) { m_dockX[i] = x; m_dockW[i] = i == 1 && sinHomebrew ? 0 : l.ancho(kPestanas[i], F20m) + 48; x += m_dockW[i]; }
     m_dockAncho = x + 5 - 106;
     m_dockListo = true;
     m_lx.fija(m_dockX[m_p]);
@@ -1675,6 +1677,7 @@ void Ui::dock(Lienzo& l, R r, float a) { // lo que lleva dentro la barra, que si
     const float lev = lim(m_lev.v, 0, 1.15f);
     if (lev < .99f) vidrio(l, {m_lx.v + dx, 643 + dy, m_lw.v, 46}, 23, .06f, .13f, a * (1 - lim(lev)));
     for (int i = 0; i < 3; ++i) {
+        if (m_dockW[i] < 1) continue; // (oculta)
         const float cerca = lim(1 - std::fabs(m_dockX[i] + m_dockW[i] / 2 - m_lx.v - m_lw.v / 2) / (m_dockW[i] * .9f));
         l.texto(kPestanas[i], m_dockX[i] + 24 + dx, 666 + dy, F20m, letra(a * (.80f + .20f * cerca)));
     }
@@ -1696,7 +1699,7 @@ void Ui::dibujaAbajo(Lienzo& l) {
         zona({50, 640, 52, 52}, [this] { if (!m_det) boton(Boton::ZL); });
         zona({106 + m_dockAncho + 6, 640, 52, 52}, [this] { if (!m_det) boton(Boton::ZR); });
         for (int i = 0; i < 3; ++i)
-            zona({m_dockX[i], 638, m_dockW[i], 56}, [this, i] { if (!m_det && i != m_p) pagina_(i - m_p); });
+            if (m_dockW[i] >= 1) zona({m_dockX[i], 638, m_dockW[i], 56}, [this, i] { if (!m_det && i != m_p) pagina_(i - m_p); });
     }
     struct Pista { const char* k; const char* t; bool no; Boton b; };
     const Elem* e = actual();
@@ -1748,6 +1751,25 @@ void Ui::dibujaFila(Lienzo& l, Panel& p, int i, R r, float a) {
     const Fila& f = p.f[static_cast<size_t>(i)];
     const bool elegida = p.i == i && (&p == &m_lado ? m_panel.enLado : &p == &m_panel ? !(m_panel.grande && m_panel.enLado) : true);
     if (f.grupo) { l.texto(f.nombre, r.x + 18, r.y + r.h - 13, F16, letra(.62f * a)); return; }
+    if (f.cabeza) { // la canción: su nombre grande (corre si no cabe), el artista y cuánto va
+        const float x = r.x + 10, w = r.w - 20, bat = m_panel.izq ? 0 : lim(m_bat.v);
+        corre(l, f.nombre, x, r.y + 28, F24, letra(a), w - 100 * bat, true, false); // (a la derecha, la batería)
+        if (!f.sub.empty()) corre(l, f.sub, x, r.y + 58, F18, letra(.75f * a), w, true, false);
+        if (f.progreso) {
+            const float v = f.progreso();
+            const R b{x, r.y + 82, w, 6};
+            l.caja(b, letra(.2f * a), 3);
+            if (v >= 0) l.caja({b.x, b.y, std::max(6.f, b.w * lim(v)), b.h}, letra(a), 3);
+            if (f.dice) {
+                const std::string t = f.dice();
+                const auto k = t.find(" / ");
+                const std::string i0 = k == std::string::npos ? t : t.substr(0, k), i1 = k == std::string::npos ? std::string() : t.substr(k + 3);
+                l.texto(i0, x, r.y + 104, F16, letra(.7f * a));
+                if (!i1.empty()) l.texto(i1, x + w - l.ancho(i1, F16), r.y + 104, F16, letra(.7f * a));
+            }
+        }
+        return;
+    }
     const float cy = r.y + r.h / 2, d = r.x + r.w - 18;
     const C base = letra(a);
     C txt = base;
@@ -1873,7 +1895,8 @@ void Ui::dibujaPanel(Lienzo& l) { // la cápsula de su esquina se abre hasta ser
     constexpr float kLado = 314; // la columna de las secciones (la línea, un poco a la derecha)
     const float x = gr ? fin.x + kLado + 2 : fin.x; // donde empieza lo de la derecha (crece junto con el cristal)
     const float cw = gr ? fin.x + fin.w - 24 - (x + 24) : 352;
-    const float tit = fin.y + 46, top = fin.y + 76, bot = fin.y + fin.h; // título, primer renglón y piso
+    const bool cab = !gr && !m_panel.f.empty() && m_panel.f.front().cabeza; // la canción va donde el título
+    const float tit = fin.y + 46, top = cab ? fin.y + 18 : fin.y + 76, bot = fin.y + fin.h; // título, primer renglón y piso
     // Un solo cristal: es la cápsula, que se ensancha un poco antes de bajar hasta ser el panel, y al cerrar vuelve a serlo.
     const float an = m_panel.tirado ? ev : m_panel.b.v, f0 = lim(ev), sale = std::max(0.f, ev - 1);
     R r;
@@ -1910,9 +1933,14 @@ void Ui::dibujaPanel(Lienzo& l) { // la cápsula de su esquina se abre hasta ser
     const bool corta = r.w < fin.w - 1 || r.h < fin.h - 1 || !m_panel.g.quieto(.0008f); // creciendo: lo de adentro no se sale del cristal
     if (corta) l.recorte(&r);
     auto llega = [&](size_t k) { return suave((m_casP - .04f * std::min<size_t>(k, 14)) / .24f); };
-    l.texto(recorta(l, m_panel.titulo, F24, cw - 22 - 100 * bat), x + 34 + dx, tit + dy, F24, letra(e));
+    if (!cab) l.texto(recorta(l, m_panel.titulo, F24, cw - 22 - 100 * bat), x + 34 + dx, tit + dy, F24, letra(e));
     float y = top, foco0 = 0, foco1 = 0;
-    const float alto = bot - 20 - y;
+    constexpr float kFija = 56;
+    float altoFijo = 0; // las fijas, abajo
+    for (const Fila& f : m_panel.f) if (f.fija) altoFijo += kFija + (f.separa ? 20 : 0);
+    float yf = bot - 16 - altoFijo;
+    bool focoFijo = false;
+    const float alto = bot - 20 - y - altoFijo;
     std::vector<R> rs;
     int botones = 0;
     int grupos = 0, separan = 0;
@@ -1927,6 +1955,13 @@ void Ui::dibujaPanel(Lienzo& l) { // la cápsula de su esquina se abre hasta ser
     const float simple = std::clamp((alto - altoBotones - titulos) / std::max<size_t>(1, m_panel.f.size() - botones - grupos) - .5f, grupos ? 45.f : 51.f, 57.f); // que quepan sin recorrer
     for (size_t i = 0; i < m_panel.f.size(); ++i) {
         const Fila& f = m_panel.f[i];
+        if (f.fija) {
+            if (f.separa) yf += 20;
+            rs.push_back({x + 24, yf, cw, kFija});
+            if (static_cast<int>(i) == m_panel.i) focoFijo = true;
+            yf += kFija;
+            continue;
+        }
         if (f.separa) y += 20;
         if (f.icono) {
             const bool primero = ini[i] == static_cast<int>(i), ultimo = static_cast<int>(i) + 1 - ini[i] == cnt[i];
@@ -1937,21 +1972,22 @@ void Ui::dibujaPanel(Lienzo& l) { // la cápsula de su esquina se abre hasta ser
             if (ultimo) y += bh + 10;
             continue;
         }
-        const float h = f.grupo ? 36 : f.pinta ? 88 : f.ancha ? 66 : f.foto || f.redonda ? 76 : !f.sub.empty() ? 70 : simple;
+        const float h = f.cabeza ? 112 : f.grupo ? 36 : f.pinta ? 88 : f.ancha ? 66 : f.foto || f.redonda ? 76 : !f.sub.empty() ? 70 : simple;
         rs.push_back({x + 24, y, cw, h});
         if (static_cast<int>(i) == m_panel.i) { foco0 = y; foco1 = y + h; }
         y += h + ((f.foto || f.redonda) && !f.ancha ? 6 : 0) + (f.grupo && &f != &m_panel.f.back() && (&f + 1)->ancha ? 8 : 0);
     }
     m_panel.tope = std::max(0.f, y - top - alto);
     if (m_panel.libre) m_panel.desp = std::clamp(m_panel.desp, 0.f, m_panel.tope);
-    else {
+    else if (!focoFijo) {
         if (foco1 - m_panel.desp > top + alto) m_panel.desp = foco1 - top - alto;
         if (foco0 - m_panel.desp < top) m_panel.desp = foco0 - top;
         if (std::none_of(m_panel.f.begin(), m_panel.f.begin() + std::min<std::ptrdiff_t>(m_panel.i, static_cast<std::ptrdiff_t>(m_panel.f.size())), [](const Fila& f) { return f.clase != Fila::Dato; })
             && foco1 <= top + alto) m_panel.desp = 0; // lo primero que se elige: que se vea también lo que lleva arriba
     }
-    const float piso = std::min(bot, r.y + r.h) - 12;
-    auto visto = [&](const R& q) { // en las orillas se desvanece
+    const float piso = std::min(bot, r.y + r.h) - 12 - altoFijo;
+    auto visto = [&](const R& q, bool fija = false) { // en las orillas se desvanece
+        if (fija) return e;
         const float sale = std::max({0.f, top - 6 + ly - q.y, q.y + q.h - piso});
         return e * (1 - lim(sale / (q.h * .4f)));
     };
@@ -1970,22 +2006,23 @@ void Ui::dibujaPanel(Lienzo& l) { // la cápsula de su esquina se abre hasta ser
     } else if (m_panel.i < static_cast<int>(rs.size()) && m_panel.f[static_cast<size_t>(m_panel.i)].clase != Fila::Dato) {
         const Fila& f = m_panel.f[static_cast<size_t>(m_panel.i)];
         R q = rs[static_cast<size_t>(m_panel.i)];
-        const float g = f.icono ? 4.5f : f.activa ? 5.5f : 0;
-        q.y -= m_panel.desp;
-        const float en = llega(static_cast<size_t>(m_panel.i)), v = visto(lleva(q)) * en;
+        const float g = f.icono ? 4.5f : f.activa ? 5.5f : 0, dp = f.fija ? 0 : m_panel.desp;
+        q.y -= dp;
+        const float en = llega(static_cast<size_t>(m_panel.i)), v = visto(lleva(q), f.fija) * en;
         m_rFoco = q;
-        R z = foco(m_panel.fo, {q.x - g, q.y + m_panel.desp - g, q.w + 2 * g, q.h + 2 * g}); // sin contar lo recorrido
-        z.y -= m_panel.desp;
+        R z = foco(m_panel.fo, {q.x - g, q.y + dp - g, q.w + 2 * g, q.h + 2 * g}); // sin contar lo recorrido
+        z.y -= dp;
         z = lleva(z);
         z.y += (1 - en) * 16;
         if (v > .02f) dibujaFoco(l, z, 22 + g, v);
     } else m_panel.fo.hay = false;
     for (size_t i = 0; i < rs.size(); ++i) {
         R q = rs[i];
-        q.y -= m_panel.desp;
+        const bool fija = m_panel.f[i].fija;
+        if (!fija) q.y -= m_panel.desp;
         const float en = llega(i);
         q = lleva(q);
-        const float v = visto(q) * en;
+        const float v = visto(q, fija) * en;
         q.y += (1 - en) * 16;
         if (v < .02f) continue;
         if (m_panel.f[i].separa && q.y > 130) l.caja({q.x + 10, q.y - 11, q.w - 20, 1}, letra(.2f * v), 0);

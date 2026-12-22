@@ -202,6 +202,10 @@ private:
     Fila filaRapida(const std::string& k);
     std::vector<std::string> personalizables() const; // las del panel rápido que se pueden poner, quitar y mover
     void limitarRapido();                              // hasta 4 botones y 4 accesos
+    void abrirMusica(std::function<void()> atras = nullptr); // el reproductor: la canción, sus botones y la lista
+    std::function<void()> m_musicaAtras;
+    std::string firmaMusica() const;   // si cambia, el reproductor se vuelve a armar
+    std::string m_firmaMusica;
     std::string m_cancionPanel;                        // la canción que dice el panel rápido: si cambia, se vuelve a armar
     std::string m_mueve;                       // Panel rápido: la opción que se está moviendo
     // La foto del usuario como fondo

@@ -90,6 +90,8 @@ struct Fila { // una opción de un panel
     bool agarra = false;                  // Valor: A hace pulsa (tomarla para moverla) y ← → la cambian
     std::function<bool()> azul;           // el camino a una actualización: en azul, como la cápsula
     std::function<float()> progreso;      // una barra fina abajo, de 0 a 1 (1: lista); < 0, nada
+    bool cabeza = false;                  // la primera, en lugar del título: nombre grande, sub abajo y su progreso ("1:24 / 3:41")
+    bool fija = false;                    // las últimas: quedan abajo del panel, sin recorrerse con lo demás
 };
 
 class Consola {
@@ -186,6 +188,8 @@ public:
     bool verOcultos = false;
     std::uint64_t elegida() const { const Elem* e = actual(); return e ? e->id : 0; }
     int enPagina() const { return m_p; }       // 0 Juegos, 1 Homebrew, 2 Sistema
+    bool sinHomebrew = false;                  // la pestaña Homebrew no se ve: ZL/ZR y el dedo la saltan
+    void ponHomebrew(bool ver) { if (sinHomebrew == !ver) return; sinHomebrew = !ver; m_dockListo = false; if (!ver && m_p == 1) { m_p = 0; armar(); colocar(); } }
     const std::vector<Elem>& visibles() const { return m_pag[m_p]; }
     int elegido() const { return m_sel[m_p]; }
     bool enOpciones() const { return m_det; }

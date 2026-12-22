@@ -47,6 +47,8 @@ struct Ajustes {
     int volMusica = 50;                          // 0..100
     std::string musicaPista;                     // la que sonaba al cerrarse el menú, y en qué segundo: ahí sigue al volver
     double musicaSeg = 0;
+    bool musicaPausa = false;
+    bool verHomebrew = true;                     // la pestaña Homebrew del inicio                    // la pausó el usuario: sigue en pausa al volver
     std::string idioma;                          // "" = el de la consola; si no, "es", "en" o "pt"
     bool soloLectura = false;                    // modo mínimo: no se toca lo guardado
 

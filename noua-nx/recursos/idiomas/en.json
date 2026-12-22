@@ -316,7 +316,21 @@
   "Notificaciones": "Notifications",
   "Hasta 4 botones y 4 accesos": "Up to 4 buttons and 4 shortcuts",
   "Ya hay 4 botones": "There are already 4 buttons",
-  "Ya hay 4 accesos": "There are already 4 shortcuts"
+  "Ya hay 4 accesos": "There are already 4 shortcuts",
+  "Tipo de tarjetas": "Card style",
+  "Horizontales": "Horizontal",
+  "Verticales": "Vertical",
+  "Lista de canciones": "Song list",
+  "Canciones": "Songs",
+  "Anterior": "Previous",
+  "Siguiente": "Next",
+  "Reproducir": "Play",
+  "Pausa": "Pause",
+  "Sin canciones": "No songs",
+  "Música apagada": "Music off",
+  "Elige una canción o enciéndela abajo": "Pick a song or turn it on below",
+  "Mostrar pestaña de homebrew": "Show Homebrew tab",
+  "Pestaña de homebrew": "Homebrew tab"
  },
  "plantillas": {
   "{n} h jugadas": "{n} h played",

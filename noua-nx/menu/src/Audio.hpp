@@ -36,6 +36,18 @@ public:
     bool hayMusica() const { return !m_pistas.empty(); }
     std::string nombrePista() const;        // la que suena, sin carpeta ni extensión ("" si ninguna)
     double duracion() const { return m_dura.load(); } // cuánto dura en segundos (0: no se sabe)
+    // El reproductor del panel rápido
+    void otra();                            // la siguiente
+    void anterior();                        // pasados 3 s, al principio de la que suena; si no, la de antes
+    void tocar(int i);                      // esa pista de la lista
+    void pausa(bool p);                     // la pausa del usuario (aparte de la del sistema)
+    bool enPausa() const { return m_pUsu; }
+    // Título y artista de cada canción, de sus etiquetas; se leen en otro hilo (sin ellas, el nombre del archivo)
+    void conocer(const std::vector<std::string>& pistas);
+    std::string titulo(const std::string& ruta) const;
+    std::string artista(const std::string& ruta) const;
+    int leidas() const { return m_leidas; } // cambia cuando llegan las etiquetas
+    const std::vector<std::string>& pistas() const { return m_pistas; }
 
 private:
     using Leidos = std::vector<std::pair<std::string, std::vector<unsigned char>>>;
@@ -47,6 +59,14 @@ private:
     std::string m_prueba;
     bool m_open = false, m_on = true;
     void siguiente();
+    void abrir(int pista);                  // la carga en otro hilo; update() la hace sonar
+    void aplicaPausa();
+    bool m_pSis = false, m_pUsu = false;    // pausada por el sistema (dormida, un juego) o por el usuario
+    struct Etiq { std::string titulo, artista; };
+    std::map<std::string, Etiq> m_etiq;
+    std::vector<std::string> m_conocidas;
+    std::future<std::map<std::string, Etiq>> m_etJob;
+    int m_leidas = 0;
     std::vector<std::string> m_pistas;
     std::vector<int> m_orden;               // el orden aleatorio
     int m_pista = -1, m_vol = 60;

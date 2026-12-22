@@ -316,7 +316,21 @@
   "Notificaciones": "Notificações",
   "Hasta 4 botones y 4 accesos": "Até 4 botões e 4 atalhos",
   "Ya hay 4 botones": "Já há 4 botões",
-  "Ya hay 4 accesos": "Já há 4 atalhos"
+  "Ya hay 4 accesos": "Já há 4 atalhos",
+  "Tipo de tarjetas": "Tipo de cartões",
+  "Horizontales": "Horizontais",
+  "Verticales": "Verticais",
+  "Lista de canciones": "Lista de músicas",
+  "Canciones": "Músicas",
+  "Anterior": "Anterior",
+  "Siguiente": "Próxima",
+  "Reproducir": "Reproduzir",
+  "Pausa": "Pausar",
+  "Sin canciones": "Sem músicas",
+  "Música apagada": "Música desligada",
+  "Elige una canción o enciéndela abajo": "Escolha uma música ou ligue-a abaixo",
+  "Mostrar pestaña de homebrew": "Mostrar aba Homebrew",
+  "Pestaña de homebrew": "Aba Homebrew"
  },
  "plantillas": {
   "{n} h jugadas": "{n} h jogadas",

@@ -79,6 +79,11 @@ void Audio::update() {
             else { Mix_FreeChunk(i->second); i->second = c; } // (si estaba sonando, se calla)
         }
     }
+    if (m_etJob.valid() && m_etJob.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+        m_etiq.merge(m_etJob.get());
+        ++m_leidas;
+        conocer(m_pistas); // (si la lista cambió mientras)
+    }
     if (!m_open) return;
     // La música: la siguiente se abre en otro hilo (abrir un mp3 lee la tarjeta) y aquí empieza a sonar.
     if (m_mus.valid() && m_mus.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
@@ -107,6 +112,7 @@ void Audio::update() {
 }
 
 void Audio::stop() {
+    if (m_etJob.valid()) m_etJob.wait();
     if (m_job.valid() && m_job.get().ok) m_open = true;
     if (m_mus.valid()) if (Mix_Music* m = m_mus.get()) Mix_FreeMusic(m);
     if (!m_open) return;
@@ -141,6 +147,7 @@ void Audio::musica(std::vector<std::string> pistas, int primera, double desde) {
     std::iota(m_orden.begin(), m_orden.end(), 0);
     std::shuffle(m_orden.begin(), m_orden.end(), std::mt19937(static_cast<unsigned>(ahoraMs())));
     if (m_pistas.empty()) { m_pista = -1; return; }
+    conocer(m_pistas);
     if (primera >= 0 && primera < static_cast<int>(m_pistas.size())) { // la que sonaba va primero
         std::iter_swap(m_orden.begin(), std::find(m_orden.begin(), m_orden.end(), primera));
         m_desde = desde;
@@ -152,7 +159,11 @@ void Audio::musica(std::vector<std::string> pistas, int primera, double desde) {
 void Audio::siguiente() {
     if (m_pistas.empty() || m_mus.valid()) return;
     const auto en = std::find(m_orden.begin(), m_orden.end(), m_pista);
-    m_pista = en == m_orden.end() || en + 1 == m_orden.end() ? m_orden.front() : *(en + 1);
+    abrir(en == m_orden.end() || en + 1 == m_orden.end() ? m_orden.front() : *(en + 1));
+}
+
+void Audio::abrir(int pista) {
+    m_pista = pista;
     m_dura = 0;
     m_mus = std::async(std::launch::async, [this, ruta = m_pistas[m_pista]] {
         nxui::moveToWorkerCores();
@@ -160,6 +171,71 @@ void Audio::siguiente() {
         m_dura = duracionDe(ruta);
         return Mix_LoadMUS(ruta.c_str());
     });
+}
+
+void Audio::otra() {
+    if (m_pistas.empty() || m_mus.valid()) return;
+    m_pUsu = false;
+    m_pausada = m_pSis; // la nueva ya suena; la de ahora no vuelve a sonar mientras llega
+    m_desde = 0;
+    siguiente();
+}
+
+void Audio::anterior() {
+    if (m_pistas.empty() || m_mus.valid()) return;
+    m_pUsu = false;
+    if (segundos() > 3 && m_suena) { // otra vez desde el principio
+        if (m_open) { Mix_RewindMusic(); if (m_pausada && !m_pSis) Mix_ResumeMusic(); }
+        m_pausada = m_pSis;
+        m_desde = m_llevaba = 0;
+        m_empezo = m_pausada ? 0 : ahoraMs();
+        return;
+    }
+    m_pausada = m_pSis;
+    m_desde = 0;
+    const auto en = std::find(m_orden.begin(), m_orden.end(), m_pista);
+    abrir(en == m_orden.end() || en == m_orden.begin() ? m_orden.back() : *(en - 1));
+}
+
+void Audio::tocar(int i) {
+    if (i < 0 || i >= static_cast<int>(m_pistas.size()) || m_mus.valid()) return;
+    m_pUsu = false;
+    m_pausada = m_pSis;
+    m_desde = 0;
+    abrir(i);
+}
+
+void Audio::pausa(bool p) {
+    m_pUsu = p;
+    aplicaPausa();
+}
+
+void Audio::conocer(const std::vector<std::string>& pistas) {
+    if (pistas == m_conocidas || m_etJob.valid()) return;
+    m_conocidas = pistas;
+    std::vector<std::string> faltan;
+    for (const auto& r : pistas) if (!m_etiq.contains(r)) faltan.push_back(r);
+    if (faltan.empty()) return;
+    m_etJob = std::async(std::launch::async, [faltan = std::move(faltan)] {
+        nxui::moveToWorkerCores();
+        svcSetThreadPriority(CUR_THREAD_HANDLE, 0x3F); // sin prisa: que no estorbe
+        std::map<std::string, Etiq> m;
+        for (const auto& r : faltan) { const Etiquetas e = etiquetasDe(r); m[r] = {e.titulo, e.artista}; }
+        return m;
+    });
+}
+
+std::string Audio::titulo(const std::string& ruta) const {
+    if (const auto i = m_etiq.find(ruta); i != m_etiq.end() && !i->second.titulo.empty()) return i->second.titulo;
+    std::string n = ruta;
+    if (const auto b = n.find_last_of('/'); b != std::string::npos) n.erase(0, b + 1);
+    if (const auto p = n.find_last_of('.'); p != std::string::npos && p > 0) n.erase(p);
+    return n;
+}
+
+std::string Audio::artista(const std::string& ruta) const {
+    const auto i = m_etiq.find(ruta);
+    return i == m_etiq.end() ? std::string() : i->second.artista;
 }
 
 void Audio::seguir() {
@@ -179,10 +255,7 @@ void Audio::seguir() {
 
 std::string Audio::nombrePista() const {
     if (m_pista < 0 || m_pista >= static_cast<int>(m_pistas.size())) return {};
-    std::string n = m_pistas[static_cast<size_t>(m_pista)];
-    if (const auto b = n.find_last_of('/'); b != std::string::npos) n.erase(0, b + 1);
-    if (const auto p = n.find_last_of('.'); p != std::string::npos && p > 0) n.erase(p);
-    return n;
+    return titulo(m_pistas[static_cast<size_t>(m_pista)]);
 }
 
 double Audio::segundos() const {
@@ -195,6 +268,12 @@ void Audio::volumenMusica(int pct) {
 }
 
 void Audio::pausarMusica(bool pausa) {
+    m_pSis = pausa;
+    aplicaPausa();
+}
+
+void Audio::aplicaPausa() {
+    const bool pausa = m_pSis || m_pUsu;
     if (pausa == m_pausada) return;
     m_pausada = pausa;
     if (!m_open || !m_suena) return;

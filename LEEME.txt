@@ -1,5 +1,18 @@
-noua nx 1.8.50
+noua nx 1.8.53
 Pantalla de inicio propia para Nintendo Switch (hecha para sistema 23.0.1 y Atmosphere 1.12.1).
+
+NOVEDADES DE 1.8.53
+- En Ajustes > Pantalla de inicio, "Mostrar pestaña de homebrew": apágalo y la pestaña Homebrew desaparece de
+  la barra de abajo; ZL y ZR pasan directo de Juegos a Sistema.
+- Nueva opción para el panel rápido: Pestaña de homebrew, para mostrarla u ocultarla desde ahí.
+
+NOVEDADES DE 1.8.51
+- Reproductor de música: toca la canción en las notificaciones del panel rápido. Arriba, el nombre de la
+  canción y su artista (de sus etiquetas, si las tiene), la barra de progreso y los botones de anterior,
+  reproducir/pausa y siguiente; luego la lista de canciones para elegir una; y fijos abajo, el volumen de la
+  música y el interruptor para encenderla o apagarla. La pausa se respeta al volver de un juego.
+- En Ajustes > Pantalla y sonido, "Otra canción" ahora es "Lista de canciones" y abre el reproductor.
+- Nueva opción para el panel rápido: Tipo de tarjetas, para cambiar entre horizontales y verticales.
 
 NOVEDADES DE 1.8.50
 - Al desbloquear, la tarjeta de la pantalla de bloqueo se encoge hasta ser la burbuja de Ajustes; al bloquear, la

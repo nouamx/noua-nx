@@ -300,6 +300,7 @@ bool NouaActivity::onCreate() {
     m_ui.ampm = m_aj.ampm;
     m_ui.tocaDesbloquea = m_aj.tocarDesbloquea;
     m_ui.verticales = m_aj.vistaInicio == 1;
+    m_ui.ponHomebrew(m_aj.verHomebrew);
     m_ui.verTiempo = m_aj.verTiempo;
 
     if (!bib::g_safeStart && R_SUCCEEDED(plInitialize(PlServiceType_User)))
@@ -400,6 +401,7 @@ void NouaActivity::onDestroy() {
         const int p = m_audio.pista();
         m_aj.musicaPista = p >= 0 && p < static_cast<int>(c.size()) ? c[p] : std::string();
         m_aj.musicaSeg = m_audio.segundos();
+        m_aj.musicaPausa = m_audio.enPausa();
         m_aj.guardar();
     }
     bib::flushWrites();
@@ -1185,7 +1187,7 @@ namespace {
 struct OpRapida { const char* k; const char* nombre; const char* icono; int tipo; };
 constexpr OpRapida kRapidas[] = {
     {"brillo", "Brillo", nullptr, 1}, {"volumen", "Volumen", nullptr, 1}, {"wifi", "Wi-Fi", "wifi", 0}, {"avion", "Modo avión", "avion", 0},
-    {"sonidos", "Sonidos del menú", "sonido", 0}, {"reiniciar", "Reiniciar", "reinicio", 0}, {"tema", "Tema", "tema", 0}, {"orden", "Orden de la pestaña", "orden", 0},
+    {"sonidos", "Sonidos del menú", "sonido", 0}, {"reiniciar", "Reiniciar", "reinicio", 0}, {"tema", "Tema", "tema", 0}, {"orden", "Orden de la pestaña", "orden", 0}, {"tarjetas", "Tipo de tarjetas", "tarjetas", 0}, {"homebrew", "Pestaña de homebrew", "pestanas", 0},
     {"bluetooth", "Bluetooth", "bluetooth", 0}, {"animaciones", "Animaciones", "animaciones", 0}, {"audifonos", "Audífonos Bluetooth", "audifonos", 0}, {"musica", "Música", "musica", 0},
     {"album", "Álbum", "photo", 0}, {"controles", "Controles", "pad", 0}, {"actualizaciones", "Actualizaciones", "actualizaciones", 0},
     {"suspender", "Suspender", "suspender", 0}, {"acerca", "Acerca de la consola", "acerca", 2}, {"apagar", "Apagar", "apagar", 2}};
@@ -1258,6 +1260,17 @@ Fila NouaActivity::filaRapida(const std::string& k) {
         if (m_aj.musica && canciones().empty()) m_ui.aviso("Pon canciones en la carpeta noua_nx/musica");
         abrirRapido("Música"); // aparece o se va de las notificaciones
     });
+    if (k == "tarjetas") {
+        Fila f;
+        f.clase = Fila::Valor;
+        f.nombre = "Tipo de tarjetas";
+        f.dice = [this] { return std::string(m_aj.vistaInicio == 1 ? "Verticales" : "Horizontales"); };
+        f.cambia = [this](int) { m_aj.vistaInicio = m_aj.vistaInicio == 1 ? 0 : 1; m_aj.guardar(); m_ui.ponVerticales(m_aj.vistaInicio == 1); };
+        f.pulsa = [c = f.cambia] { c(1); };
+        f.queda = true;
+        return f;
+    }
+    if (k == "homebrew") return inter("Pestaña de homebrew", [this] { return m_aj.verHomebrew; }, [this] { m_aj.verHomebrew = !m_aj.verHomebrew; m_aj.guardar(); m_ui.ponHomebrew(m_aj.verHomebrew); });
     if (k == "suspender") return accion("Suspender", [this] { m_lanzador.enterSleep(); });
     if (k == "acerca") { Fila f = accion("Acerca de la consola", [this] { m_acercaRapido = true; ajAcerca(); }); f.azul = camino(); return f; } // el camino pasa por aquí
     Fila f = accion("Apagar", [this] { energia(); });
@@ -1311,7 +1324,8 @@ std::vector<Fila> NouaActivity::panelRapido() {
             const double d = m_audio.duracion();
             return d > 0 ? mmss(std::min(m_audio.segundos(), d)) + " / " + mmss(d) : mmss(m_audio.segundos());
         };
-        m.pulsa = [this] { m_aj.musicaPista.clear(); m_audio.musica({}, -1, 0); ponerMusica(); }; // A: otra canción
+        m.pulsa = [this] { abrirMusica([this] { abrirRapido(m_cancionPanel); }); }; // A: el reproductor
+        m.queda = true;
         av.push_back(std::move(m));
     }
     if (m_ota == Ota::Bajando || m_ota == Ota::Lista) { // cómo va la descarga
@@ -1741,6 +1755,7 @@ void NouaActivity::ajInicio() {
         x.queda = true;
         x.activa = m_aj.vistaInicio == v;
     }
+    f.inter("Mostrar pestaña de homebrew", [this] { return m_aj.verHomebrew; }, [this] { m_aj.verHomebrew = !m_aj.verHomebrew; m_aj.guardar(); m_ui.ponHomebrew(m_aj.verHomebrew); });
     f.inter("Mostrar el tiempo de juego", [this] { return m_aj.verTiempo; }, [this] { m_ui.verTiempo = m_aj.verTiempo = !m_aj.verTiempo; m_aj.guardar(); });
     m_ui.abrirPanel("Pantalla de inicio", std::move(f.r), false, [this] { ajPantalla(); });
 }
@@ -2017,7 +2032,7 @@ void NouaActivity::ajSonido() {
         m.sub = n == 0 ? "Pon canciones en la carpeta noua_nx/musica" : n == 1 ? "1 canción en noua_nx/musica" : std::to_string(n) + " canciones en noua_nx/musica";
     }
     f.barra("Volumen de la música", [this] { return m_aj.volMusica; }, [this](int d) { m_aj.volMusica = std::clamp(m_aj.volMusica + d * 5, 0, 100); m_audio.volumenMusica(m_aj.volMusica); m_aj.guardar(); });
-    f.accion("Otra canción", [this] { m_aj.musicaPista.clear(); m_audio.musica({}, -1, 0); ponerMusica(); }).queda = true;
+    f.accion("Lista de canciones", [this] { abrirMusica([this] { ajSonido(); }); }).queda = true;
     m_ui.abrirPanel("Pantalla y sonido", std::move(f.r), false, [this] { ajustes(); });
 }
 
@@ -2054,6 +2069,109 @@ void NouaActivity::ponerMusica() {
     const auto i = std::find(c.begin(), c.end(), m_aj.musicaPista);
     m_audio.musica(c, i == c.end() ? -1 : static_cast<int>(i - c.begin()), m_aj.musicaSeg);
     m_aj.musicaSeg = 0; // (solo la primera vez: después, cada canción desde el principio)
+    if (m_aj.musicaPausa) { m_audio.pausa(true); m_aj.musicaPausa = false; } // (igual: la pausa de antes de abrir un juego)
+}
+
+std::string NouaActivity::firmaMusica() const {
+    return std::to_string(m_aj.musica) + "|" + std::to_string(m_audio.pista()) + "|" + std::to_string(m_audio.enPausa()) + "|" + std::to_string(m_audio.leidas()) + "|" + std::to_string(m_audio.pistas().size());
+}
+
+// El reproductor: arriba la canción, su artista y cuánto va; los botones; la lista; y fijos abajo, el volumen y la música
+void NouaActivity::abrirMusica(std::function<void()> atras) {
+    if (atras) m_musicaAtras = std::move(atras);
+    const bool nuevo = m_ui.panel() != "Música";
+    const auto c = canciones();
+    m_audio.conocer(c);
+    m_firmaMusica = firmaMusica();
+    const auto& ps = m_audio.pistas();
+    const int p = m_audio.pista();
+    const std::string ruta = m_aj.musica && p >= 0 && p < static_cast<int>(ps.size()) ? ps[static_cast<size_t>(p)] : std::string();
+    auto enciende = [this] { // sin música, cualquier botón la enciende
+        if (m_aj.musica) return false;
+        m_aj.musica = true;
+        m_aj.guardar();
+        m_audio.pausa(false);
+        ponerMusica();
+        return true;
+    };
+    std::vector<Fila> r;
+    Fila h;
+    h.clase = Fila::Dato;
+    h.cabeza = true;
+    if (!ruta.empty()) {
+        h.nombre = m_audio.titulo(ruta);
+        h.sub = m_audio.artista(ruta);
+        h.progreso = [this] { const double d = m_audio.duracion(); return d > 0 ? std::clamp(static_cast<float>(m_audio.segundos() / d), 0.f, 1.f) : 0.f; };
+        h.dice = [this] {
+            auto mmss = [](double t) { const int s = std::max(0, static_cast<int>(t)); char b[16]; std::snprintf(b, sizeof b, "%d:%02d", s / 60, s % 60); return std::string(b); };
+            const double d = m_audio.duracion();
+            return d > 0 ? mmss(std::min(m_audio.segundos(), d)) + " / " + mmss(d) : mmss(m_audio.segundos());
+        };
+    } else {
+        h.nombre = c.empty() ? "Sin canciones" : m_aj.musica ? "Música" : "Música apagada";
+        h.sub = c.empty() ? "Pon canciones en la carpeta noua_nx/musica" : m_aj.musica ? "" : "Elige una canción o enciéndela abajo";
+    }
+    r.push_back(std::move(h));
+    auto boton = [&](const char* n, const char* ic, std::function<void()> f) {
+        Fila b;
+        b.nombre = n;
+        b.icono = ic;
+        b.queda = true;
+        b.pulsa = [this, f = std::move(f), enciende] { if (!enciende()) f(); abrirMusica(); };
+        r.push_back(std::move(b));
+    };
+    const int juega = static_cast<int>(r.size()) + 1;
+    boton("Anterior", "anterior", [this] { m_audio.anterior(); });
+    const bool pausada = m_audio.enPausa() || ruta.empty();
+    boton(pausada ? "Reproducir" : "Pausa", pausada ? "play" : "pausa", [this] { m_audio.pausa(!m_audio.enPausa()); });
+    boton("Siguiente", "siguiente", [this] { m_audio.otra(); });
+    if (!c.empty()) {
+        Fila g;
+        g.clase = Fila::Dato;
+        g.grupo = true;
+        g.nombre = "Canciones";
+        r.push_back(std::move(g));
+    }
+    for (size_t i = 0; i < c.size(); ++i) {
+        Fila s;
+        s.nombre = m_audio.titulo(c[i]);
+        s.activa = c[i] == ruta;
+        s.queda = true;
+        s.pulsa = [this, q = c[i]] {
+            if (!m_aj.musica) { m_aj.musicaPista = q; m_aj.musicaSeg = 0; m_aj.musica = true; m_aj.guardar(); m_audio.pausa(false); ponerMusica(); } // empieza por esa
+            else {
+                const auto& v = m_audio.pistas();
+                const auto k = std::find(v.begin(), v.end(), q);
+                if (k != v.end()) m_audio.tocar(static_cast<int>(k - v.begin()));
+            }
+            abrirMusica();
+        };
+        r.push_back(std::move(s));
+    }
+    Fila v;
+    v.clase = Fila::Barra;
+    v.nombre = "Volumen";
+    v.fija = v.separa = true;
+    v.num = [this] { return m_aj.volMusica; };
+    v.cambia = [this](int d) { m_aj.volMusica = std::clamp(m_aj.volMusica + d * 5, 0, 100); m_audio.volumenMusica(m_aj.volMusica); m_aj.guardar(); };
+    r.push_back(std::move(v));
+    Fila m;
+    m.clase = Fila::Interruptor;
+    m.nombre = "Música";
+    m.fija = true;
+    m.queda = true;
+    m.si = [this] { return m_aj.musica; };
+    m.pulsa = [this] {
+        m_aj.musica = !m_aj.musica;
+        m_aj.guardar();
+        if (m_aj.musica) m_audio.pausa(false);
+        ponerMusica();
+        if (m_aj.musica && canciones().empty()) m_ui.aviso("Pon canciones en la carpeta noua_nx/musica");
+        abrirMusica();
+    };
+    r.push_back(std::move(m));
+    m_ui.abrirPanel("Música", std::move(r), false, m_musicaAtras);
+    if (nuevo) m_ui.elegirFila(juega); // entra en reproducir/pausa
 }
 std::string NouaActivity::paquete(const std::string& a) const {
     const auto i = m_aj.sonido.find(a);
@@ -2524,6 +2642,7 @@ void NouaActivity::onUpdate(float dt) {
         else if (app().renderEnabled()) m_audio.seguir(); // (no se abrió: sigue donde iba)
         m_audio.pausarMusica(!app().renderEnabled());
         m_audio.update();
+        if (m_ui.panel() == "Música" && !m_ui.ocupada() && firmaMusica() != m_firmaMusica) abrirMusica(); // otra canción, o llegaron sus etiquetas
         if (m_ui.panel() == "Panel rápido" && !m_ui.ocupada()) { // pasó a otra canción: el panel la dice
             const std::string c = m_aj.musica && m_audio.hayMusica() ? m_audio.nombrePista() : std::string();
             if (c != m_cancionPanel) {
