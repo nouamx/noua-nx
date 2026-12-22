@@ -1189,7 +1189,7 @@ constexpr OpRapida kRapidas[] = {
     {"brillo", "Brillo", nullptr, 1}, {"volumen", "Volumen", nullptr, 1}, {"wifi", "Wi-Fi", "wifi", 0}, {"avion", "Modo avión", "avion", 0},
     {"sonidos", "Sonidos del menú", "sonido", 0}, {"reiniciar", "Reiniciar", "reinicio", 0}, {"tema", "Tema", "tema", 0}, {"orden", "Orden de la pestaña", "orden", 0}, {"tarjetas", "Tipo de tarjetas", "tarjetas", 0}, {"homebrew", "Pestaña de homebrew", "pestanas", 0},
     {"bluetooth", "Bluetooth", "bluetooth", 0}, {"animaciones", "Animaciones", "animaciones", 0}, {"audifonos", "Audífonos Bluetooth", "audifonos", 0}, {"musica", "Música", "musica", 0},
-    {"album", "Álbum", "photo", 0}, {"controles", "Controles", "pad", 0}, {"actualizaciones", "Actualizaciones", "actualizaciones", 0},
+    {"album", "Álbum", "photo", 0}, {"controles", "Controles", "pad", 0}, {"actualizaciones", "Actualizaciones", "actualizaciones", 0}, {"ajustes", "Ajustes", "gear", 0},
     {"suspender", "Suspender", "suspender", 0}, {"acerca", "Acerca de la consola", "acerca", 2}, {"apagar", "Apagar", "apagar", 2}};
 const OpRapida* opRapida(const std::string& k) {
     for (const auto& q : kRapidas)
@@ -1271,6 +1271,7 @@ Fila NouaActivity::filaRapida(const std::string& k) {
         return f;
     }
     if (k == "homebrew") return inter("Pestaña de homebrew", [this] { return m_aj.verHomebrew; }, [this] { m_aj.verHomebrew = !m_aj.verHomebrew; m_aj.guardar(); m_ui.ponHomebrew(m_aj.verHomebrew); });
+    if (k == "ajustes") return accion("Ajustes", [this] { ajustes(); });
     if (k == "suspender") return accion("Suspender", [this] { m_lanzador.enterSleep(); });
     if (k == "acerca") { Fila f = accion("Acerca de la consola", [this] { m_acercaRapido = true; ajAcerca(); }); f.azul = camino(); return f; } // el camino pasa por aquí
     Fila f = accion("Apagar", [this] { energia(); });
@@ -2574,6 +2575,12 @@ void NouaActivity::entradas(float dt) {
     static const struct { B b; Boton n; } bot[] = {{B::A, Boton::A}, {B::B, Boton::B}, {B::X, Boton::X}, {B::Y, Boton::Y}, {B::Plus, Boton::Mas}, {B::Minus, Boton::Menos}, {B::L, Boton::L}, {B::R, Boton::Rr}, {B::ZL, Boton::ZL}, {B::ZR, Boton::ZR}};
     for (const auto& x : bot)
         if (in.isDown(x.b)) { m_ui.boton(x.n); break; }
+    // R abre el panel rápido; si se mantiene, el panel se vuelve Ajustes
+    if (in.isDown(B::R)) { m_rMantiene = m_ui.panel() == "Panel rápido"; m_rLleva = 0; }
+    if (m_rMantiene) {
+        if (!in.isHeld(B::R) || m_ui.panel() != "Panel rápido") m_rMantiene = false;
+        else if ((m_rLleva += dt) >= .45f) { m_rMantiene = false; sonido("activation"); ajustes(); }
+    }
     if (m_ui.escribiendo() && in.isHeld(B::B)) { // borrar seguido
         if (in.isDown(B::B)) m_borra = .45f;
         else if ((m_borra -= dt) <= 0) { m_borra = .07f; if (m_ui.hayTexto()) m_ui.boton(Boton::B); }

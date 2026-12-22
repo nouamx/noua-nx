@@ -269,6 +269,7 @@ private:
     std::uint64_t m_quieta = 0;  // desde cuándo (tick) nadie toca nada en la pantalla de bloqueo
     bool m_sinAutoSuspender = false; // la de la consola, apagada mientras se ve el bloqueo (ahí manda el tiempo de bloqueo)
     int m_repiteB = -1;
+    bool m_rMantiene = false; float m_rLleva = 0; // R mantenido: Ajustes
     bool m_toque = false;
     std::function<void()> m_alCerrar;
     bool m_creada = false;

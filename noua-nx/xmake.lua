@@ -4,7 +4,7 @@ add_repositories("switch-repo https://github.com/PoloNX/switch-repo.git")
 includes("toolchain/*.lua")
 add_rules("mode.debug", "mode.release")
 
-local version = "1.8.53"
+local version = "1.8.54"
 set_version(version)
 add_requires("libsdl", "libsdl_mixer", "libsdl_ttf", "zlib", "libwebp", "nlohmann_json", "libcurl", "deko3d", {configs = {toolchains = "devkita64"}})
 

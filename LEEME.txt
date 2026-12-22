@@ -1,5 +1,9 @@
-noua nx 1.8.53
+noua nx 1.8.54
 Pantalla de inicio propia para Nintendo Switch (hecha para sistema 23.0.1 y Atmosphere 1.12.1).
+
+NOVEDADES DE 1.8.54
+- Ajustes vuelve a poderse agregar al panel rápido, como acceso o como botón.
+- Mantén R: el panel rápido se abre y se convierte en Ajustes. Un toque de R sigue abriendo solo el panel rápido.
 
 NOVEDADES DE 1.8.53
 - En Ajustes > Pantalla de inicio, "Mostrar pestaña de homebrew": apágalo y la pestaña Homebrew desaparece de
