@@ -1013,11 +1013,10 @@ void Ui::dibujaBloqueo(Lienzo& l) {
     // Son las cápsulas del inicio: aquí no llevan su botón y al desbloquear se estiran para hacerle lugar
     if (!panelVisible() || !m_panel.izq) capsulaUsuario(l, 1, 0, m_cap.v);
     if (!panelVisible() || m_panel.izq) capsulaEstado(l, 1, 0, m_cap.v);
-    // La hora, la fecha y el botón van en una tarjeta que al desbloquear se vuelve la barra de abajo
-    const float k = m_tar.v, aD = lim(1 - m_dv.v * 1.6f);
+    // La hora, la fecha y el botón van en una tarjeta que al desbloquear se vuelve la burbuja de Ajustes
+    const float k = m_tar.v;
     const R g = tarjetaBloqueo();
-    vidrio(l, g, mez(40, 28, lim(k)), mez(.48f, .36f, lim(k)), 0, mez(1, aD, lim(k)));
-    dock(l, g, aD * curva(k, .5f, .9f));
+    burbuja(l, g, lim(k), 1);
     const float q = 1 - curva(k, 0, .13f); // la hora espera a la tarjeta, y al desbloquear se va primero
     if (q < .01f) return;
     const C c = letra(q);
@@ -1043,13 +1042,19 @@ void Ui::dibujaBloqueo(Lienzo& l) {
     tecla(l, "A", bx + 27, by + 27, 32, let, fondo);
     l.texto(bt, bx + 55, by + 27, F20, let);
 }
-R Ui::tarjetaBloqueo() const { // de la tarjeta (0) a la barra de abajo (1)
-    const R fin{106, 638, m_dockAncho, 56};
+R Ui::tarjetaBloqueo() const { // de la tarjeta (0) a la burbuja de Ajustes (1)
+    const R fin = m_rG;
     if (std::fabs(m_tar.v - 1) < .002f) return fin;
+    if (m_tar.v > 1) { const float c = (m_tar.v - 1) * 70; return {fin.x - c / 2, fin.y - c / 2, fin.w + c, fin.h + c}; } // el rebote, ya burbuja
     const R ini{56, 100, 1168, 524}; // la misma que la de un juego
     if (m_tar.v >= 0) return mez(ini, fin, m_tar.v);
     const float x = -m_tar.v * 220, y = -m_tar.v * 130; // al rebotar crece parejo, sin tocar las cápsulas
     return {ini.x - x, ini.y - y, ini.w + 2 * x, ini.h + 2 * y};
+}
+
+void Ui::burbuja(Lienzo& l, R g, float k, float a) {
+    vidrio(l, g, std::min(g.h / 2, mez(40, 24, k)), mez(.48f, .36f, k), 0, a);
+    if (const float ic = curva(k, .55f, 1); ic > .01f) l.icono("gear", g.x + g.w / 2, g.y + g.h / 2, 34 * std::min(g.w, g.h) / 48, letra(a * ic));
 }
 
 void Ui::tocar(float x, float y) {
@@ -1296,6 +1301,19 @@ void Ui::paso(float dt) {
     const float va = quietud ? 1 : 1 - std::exp(-dt * (m_cual == kAdaptativo ? 4.5f : 8));
     m_tono = mez(m_tono, m_tonoT, va);
     m_tono2 = mez(m_tono2, m_tono2T, va);
+    if (m_cual == kAdaptativo) { // cada tarjeta, con el color de su juego
+        const auto& li = lista();
+        for (size_t k = 0; k < m_t.size() && k < li.size(); ++k) {
+            C c[2] = {{.42f, .47f, .55f, 1}, {.42f, .47f, .55f, 1}};
+            con.colores(li[k], c);
+            Ficha3& t = m_t[k];
+            const C a = aVidrio(c[0]), b = aVidrio(c[1]);
+            const bool nueva = t.tonoDe != static_cast<std::uint64_t>(li[k].id);
+            t.tono = nueva ? a : mez(t.tono, a, va);
+            t.tono2 = nueva ? b : mez(t.tono2, b, va);
+            t.tonoDe = static_cast<std::uint64_t>(li[k].id);
+        }
+    }
     m_bloqE.paso(dt, 50, 1);
     if (m_bloq) m_cap.fija(curva(1 - m_bloqE.v, .05f, .9f)); // siguen al dedo
     else if (quietud) m_cap.fija(1);
@@ -1390,7 +1408,11 @@ void Ui::dibujaTarjeta(Lienzo& l, int i, float abre) {
     if (r.x > W + 40 || r.x + r.w < -40 || r.y > H + 40 || r.y + r.h < -40 || t.a.v < .01f) return;
     const float o = lim(t.o.v), D = f ? lim(m_dv.v) : 0, wh = lim(t.wh.v), a = lim(t.a.v);
     const float pl = 1 - abre; // las esquinas se enderezan al llenar la pantalla
+    const bool suyo = m_cual == kAdaptativo && t.tonoDe == static_cast<std::uint64_t>(e.id);
+    const C t1 = m_tono, t2 = m_tono2;
+    if (suyo) { m_tono = t.tono; m_tono2 = t.tono2; } // su cristal, con su color; lo demás, con el del elegido
     vidrio(l, r, (31 + o * 9) * pl, .2f + .22f * o + .06f * D, 0, a, wh);
+    if (suyo) { m_tono = t1; m_tono2 = t2; }
     if (f && m_nombre.v > .02f && !m_det)
         l.contorno({r.x - 6, r.y - 6, r.w + 12, r.h + 12}, {1, 1, 1, a * lim(m_nombre.v) * (t.salto == Salto::No ? 1.f : 0.f)}, 37, 3.5f);
     const bool vert = verticales && !m_todo;
@@ -1599,6 +1621,12 @@ void Ui::capsulaEstado(Lienzo& l, float a, float sube, float pista, bool cristal
     const float bw = l.ancho(e.bateria, F18), cw = ini + 24 + 14 + bw + 14 + 31 + 20, x = W - 56 - cw, cy = 56 + sube;
     const float g = m_bloqE.v > .005f ? std::clamp(m_cap.s * -.45f, -4.f, 4.f) : 0;
     if (cristal) vidrio(l, m_rE = {x, 32 + sube - g / 2, cw, 48 + g}, 24 + g / 2, .36f, 0, a);
+    if (cristal) m_rG = {x - 12 - 48, 32 + sube, 48, 48}; // Ajustes: una burbuja con el engrane a su izquierda
+    // Bloqueada, la burbuja es la tarjeta del bloqueo (la dibuja él); abierto Ajustes, es su panel.
+    if (const float ga = cristal && m_bloqE.v <= .005f && !(panelVisible() && m_panel.grande) ? a * curva(pista, .65f, .9f) : 0; ga > .01f) {
+        burbuja(l, tarjetaBloqueo(), lim(m_tar.v), ga); // (recién desbloqueada, todavía llegando)
+        if (ga > .5f && !m_bloq && !panelVisible()) zona(m_rG, [this] { con.sonido("activation"); con.abrirAjustes(); });
+    }
     m_respira = cristal && ((e.descarga >= 0 && e.descarga < 1) || (e.nueva && e.descarga < 0));
     if (cristal && (e.descarga >= 0 || e.nueva)) { // la actualización: dos destellos si hay una nueva; respira mientras baja; ya lista, azul fija
         const R b = {m_rE.x + 1.5f, m_rE.y + 1.5f, m_rE.w - 3, m_rE.h - 3};
@@ -1628,7 +1656,7 @@ void Ui::dibujaArriba(Lienzo& l) {
             const std::string n = recorta(l, q->nombre, F24, 420);
             l.texto(n, (W - l.ancho(n, F24)) / 2, 56, F24, {1, 1, 1, lim(m_nombre.v)});
         }
-    capsulaEstado(l, bl ? 0 : hay && !m_panel.izq ? (m_panel.abierto ? lim((m_panel.g.v - .6f) / .4f) : 0) : 1, 0, m_cap.v); // con Ajustes en grande, en su lugar
+    capsulaEstado(l, bl ? 0 : hay && !m_panel.izq && !m_panel.grande ? 0 : 1, 0, m_cap.v); // con Ajustes, en su lugar: Ajustes sale de la burbuja
 }
 
 static const char* const kPestanas[3] = {"Juegos", "Homebrew", "Sistema"};
@@ -1660,11 +1688,9 @@ void Ui::dibujaAbajo(Lienzo& l) {
     mideDock(l);
     const float a = lim(1 - m_dv.v * 1.6f) * (m_panel.grande && panelVisible() ? 1 - lim(m_panel.g.v) : 1); // Ajustes en grande: abajo solo B y A
     if (a > .01f) {
-        if (m_bloqE.v <= .005f) { // al desbloquear, la pone el bloqueo
-            const R r = tarjetaBloqueo();
-            vidrio(l, r, 28, .36f, 0, a);
-            dock(l, r, a);
-        }
+        const R r{106, 638, m_dockAncho, 56}; // (bloqueada, queda atrás del cristal del bloqueo)
+        vidrio(l, r, 28, .36f, 0, a);
+        dock(l, r, a);
         tecla(l, "ZL", 75, 666, 26, alfa(chip, a), alfa(osc, a), true);
         tecla(l, "ZR", 106 + m_dockAncho + 31, 666, 26, alfa(chip, a), alfa(osc, a), true);
         zona({50, 640, 52, 52}, [this] { if (!m_det) boton(Boton::ZL); });
@@ -1793,7 +1819,7 @@ void Ui::dibujaFila(Lienzo& l, Panel& p, int i, R r, float a) {
     if (f.progreso) { // la descarga: cuánto va, y una barra fina abajo
         const float v = f.progreso();
         if (v >= 0) {
-            const std::string t = v >= 1 ? "Lista" : std::to_string(static_cast<int>(v * 100)) + " %";
+            const std::string t = f.dice ? f.dice() : v >= 1 ? "Lista" : std::to_string(static_cast<int>(v * 100)) + " %"; // (la música dice su tiempo)
             l.texto(t, d - l.ancho(t, F18), cy - 6, F18, alfa(txt, .92f));
             der -= l.ancho(t, F18) + 14;
             const R b{x, r.y + r.h - 13, d - x, 5};
@@ -1842,7 +1868,7 @@ void Ui::dibujaPanel(Lienzo& l) { // la cápsula de su esquina se abre hasta ser
     l.capa(1);
     if (m_copiaP < 0 || !escenaQuieta() || m_reloj - m_copiaP > .5f) { l.capturar(); m_copiaP = m_reloj; } // solo si algo cambió atrás
     if (m_panel.abierto) zona({0, 0, W, H}, [this] { m_panel.abierto = false; m_panel.e.t = 0; con.sonido("hide_modal"); });
-    const R de = m_panel.izq ? m_rU : m_rE, fin = finPanel();
+    const R de = m_panel.grande ? m_rG : m_panel.izq ? m_rU : m_rE, fin = finPanel(); // Ajustes nace de su burbuja
     const bool gr = m_panel.grande;
     constexpr float kLado = 314; // la columna de las secciones (la línea, un poco a la derecha)
     const float x = gr ? fin.x + kLado + 2 : fin.x; // donde empieza lo de la derecha (crece junto con el cristal)
@@ -1864,6 +1890,7 @@ void Ui::dibujaPanel(Lienzo& l) { // la cápsula de su esquina se abre hasta ser
         vidrio(l, r, std::min(r.h / 2, mez(24, 36, lim(f0 * 3))), .36f, 0, 1, 0, 0, k);
         const float t = lim(1 - an * 3.2f);
         if (t > .01f && m_panel.izq) capsulaUsuario(l, t, 0, true, false);
+        else if (t > .01f && gr) burbuja(l, m_rG, 1, t); // la burbuja se vuelve Ajustes
         else if (t > .01f) capsulaEstado(l, t, 0, true, false, 1 - m_bat.v);
     }
     if (m_panel.abierto) zona(fin, nullptr);

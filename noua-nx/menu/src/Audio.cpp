@@ -1,4 +1,5 @@
 #include "Audio.hpp"
+#include "Duracion.hpp"
 
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_mixer.h>
@@ -152,9 +153,11 @@ void Audio::siguiente() {
     if (m_pistas.empty() || m_mus.valid()) return;
     const auto en = std::find(m_orden.begin(), m_orden.end(), m_pista);
     m_pista = en == m_orden.end() || en + 1 == m_orden.end() ? m_orden.front() : *(en + 1);
-    m_mus = std::async(std::launch::async, [ruta = m_pistas[m_pista]] {
+    m_dura = 0;
+    m_mus = std::async(std::launch::async, [this, ruta = m_pistas[m_pista]] {
         nxui::moveToWorkerCores();
         svcSetThreadPriority(CUR_THREAD_HANDLE, 0x3B);
+        m_dura = duracionDe(ruta);
         return Mix_LoadMUS(ruta.c_str());
     });
 }
@@ -165,11 +168,21 @@ void Audio::seguir() {
     if (m_pistas.empty() || m_mus.valid() || m_pista < 0) return;
     m_desde += m_llevaba;
     m_llevaba = 0;
-    m_mus = std::async(std::launch::async, [ruta = m_pistas[m_pista]] {
+    m_dura = 0;
+    m_mus = std::async(std::launch::async, [this, ruta = m_pistas[m_pista]] {
         nxui::moveToWorkerCores();
         svcSetThreadPriority(CUR_THREAD_HANDLE, 0x3B);
+        m_dura = duracionDe(ruta);
         return Mix_LoadMUS(ruta.c_str());
     });
+}
+
+std::string Audio::nombrePista() const {
+    if (m_pista < 0 || m_pista >= static_cast<int>(m_pistas.size())) return {};
+    std::string n = m_pistas[static_cast<size_t>(m_pista)];
+    if (const auto b = n.find_last_of('/'); b != std::string::npos) n.erase(0, b + 1);
+    if (const auto p = n.find_last_of('.'); p != std::string::npos && p > 0) n.erase(p);
+    return n;
 }
 
 double Audio::segundos() const {

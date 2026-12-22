@@ -311,7 +311,12 @@
   "Con su carátula, el nombre, el tiempo y el botón abajo": "With the cover, and the name, play time and button below",
   "Una tarjeta grande y las demás cuadradas": "One large card and square ones",
   "Mostrar el tiempo de juego": "Show play time",
-  "Tarjetas horizontales": "Horizontal cards"
+  "Tarjetas horizontales": "Horizontal cards",
+  "Música": "Music",
+  "Notificaciones": "Notifications",
+  "Hasta 4 botones y 4 accesos": "Up to 4 buttons and 4 shortcuts",
+  "Ya hay 4 botones": "There are already 4 buttons",
+  "Ya hay 4 accesos": "There are already 4 shortcuts"
  },
  "plantillas": {
   "{n} h jugadas": "{n} h played",

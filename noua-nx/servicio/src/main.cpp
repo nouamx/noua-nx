@@ -1118,8 +1118,12 @@ static void startSleepSequence(const char* source) {
     comun::FileLog::log("[power] sleep requested source=%s", source);
     noteSleep('S');
     pushNotification(smi::MenuMessage::SleepSequence);
-    if (lock_screen::enabled())
+    if (lock_screen::enabled()) {
+        // noua-nx: a moment for the menu to draw its lock screen: that frame is the
+        // one on screen at wake (without it, the home screen flashed first).
+        svcSleepThread(150'000'000ULL);
         appletInvalidateTransitionLayer();
+    }
 
     const Result rc = diag::end("POWER", "Sleep request END", appletStartSleepSequence(true));
     comun::FileLog::log("[power] StartSleepSequence rc=0x%X", rc);

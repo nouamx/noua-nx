@@ -1,5 +1,24 @@
-noua nx 1.8.47
+noua nx 1.8.50
 Pantalla de inicio propia para Nintendo Switch (hecha para sistema 23.0.1 y Atmosphere 1.12.1).
+
+NOVEDADES DE 1.8.50
+- Al desbloquear, la tarjeta de la pantalla de bloqueo se encoge hasta ser la burbuja de Ajustes; al bloquear, la
+  burbuja crece y vuelve a ser la tarjeta. La barra de pestañas de abajo queda en su lugar.
+- Ajustes se abre desde su burbuja: la burbuja crece hasta ser el menú, y al cerrarlo vuelve a ser burbuja.
+
+NOVEDADES DE 1.8.49
+- Panel rápido ordenado: arriba van siempre el brillo y el volumen; luego hasta 4 botones y hasta 4 accesos, que
+  eliges en Ajustes > Panel rápido; y al final, siempre, Acerca de la consola y Apagar.
+- Notificaciones, abajo de Apagar: la canción que suena, con su tiempo y una barra de progreso (A pasa a otra), y
+  cómo va la descarga de una actualización.
+- Nueva opción para el panel rápido: Música, para encender o apagar la música de fondo.
+- Junto a la cápsula de la batería hay una burbuja con un engrane que abre Ajustes. Ajustes ya no es una opción
+  del panel rápido.
+- Al encender la pantalla ya no se ve un momento el inicio antes de la pantalla de bloqueo.
+
+NOVEDADES DE 1.8.48
+- Tema adaptativo: cada tarjeta muestra en su cristal el color de su propio juego. Las cápsulas de usuario,
+  batería y pestañas siguen tomando el color del juego elegido.
 
 NOVEDADES DE 1.8.47
 - En las tarjetas verticales, el nombre del juego va en negritas y un poco más grande, como en las horizontales.

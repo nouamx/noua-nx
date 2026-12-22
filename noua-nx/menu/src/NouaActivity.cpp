@@ -1186,9 +1186,9 @@ struct OpRapida { const char* k; const char* nombre; const char* icono; int tipo
 constexpr OpRapida kRapidas[] = {
     {"brillo", "Brillo", nullptr, 1}, {"volumen", "Volumen", nullptr, 1}, {"wifi", "Wi-Fi", "wifi", 0}, {"avion", "Modo avión", "avion", 0},
     {"sonidos", "Sonidos del menú", "sonido", 0}, {"reiniciar", "Reiniciar", "reinicio", 0}, {"tema", "Tema", "tema", 0}, {"orden", "Orden de la pestaña", "orden", 0},
-    {"bluetooth", "Bluetooth", "bluetooth", 0}, {"animaciones", "Animaciones", "animaciones", 0}, {"audifonos", "Audífonos Bluetooth", "audifonos", 0},
+    {"bluetooth", "Bluetooth", "bluetooth", 0}, {"animaciones", "Animaciones", "animaciones", 0}, {"audifonos", "Audífonos Bluetooth", "audifonos", 0}, {"musica", "Música", "musica", 0},
     {"album", "Álbum", "photo", 0}, {"controles", "Controles", "pad", 0}, {"actualizaciones", "Actualizaciones", "actualizaciones", 0},
-    {"ajustes", "Ajustes", "gear", 2}, {"suspender", "Suspender", "suspender", 0}, {"acerca", "Acerca de la consola", "acerca", 2}, {"apagar", "Apagar", "apagar", 2}};
+    {"suspender", "Suspender", "suspender", 0}, {"acerca", "Acerca de la consola", "acerca", 2}, {"apagar", "Apagar", "apagar", 2}};
 const OpRapida* opRapida(const std::string& k) {
     for (const auto& q : kRapidas)
         if (k == q.k) return &q;
@@ -1251,7 +1251,13 @@ Fila NouaActivity::filaRapida(const std::string& k) {
     if (k == "album") return accion("Álbum", abre("album"));
     if (k == "controles") return accion("Controles", abre("controles"));
     if (k == "actualizaciones") { Fila f = accion("Actualizaciones", [this] { m_actRapido = "Actualizaciones"; ajActualizar(); }); f.azul = camino(); return f; }
-    if (k == "ajustes") return accion("Ajustes", [this] { ajustes(); }); // siempre: desde ahí se vuelve a cambiar lo demás
+    if (k == "musica") return inter("Música", [this] { return m_aj.musica; }, [this] {
+        m_aj.musica = !m_aj.musica;
+        m_aj.guardar();
+        ponerMusica();
+        if (m_aj.musica && canciones().empty()) m_ui.aviso("Pon canciones en la carpeta noua_nx/musica");
+        abrirRapido("Música"); // aparece o se va de las notificaciones
+    });
     if (k == "suspender") return accion("Suspender", [this] { m_lanzador.enterSleep(); });
     if (k == "acerca") { Fila f = accion("Acerca de la consola", [this] { m_acercaRapido = true; ajAcerca(); }); f.azul = camino(); return f; } // el camino pasa por aquí
     Fila f = accion("Apagar", [this] { energia(); });
@@ -1259,23 +1265,69 @@ Fila NouaActivity::filaRapida(const std::string& k) {
     return f;
 }
 
+std::vector<std::string> NouaActivity::personalizables() const {
+    std::vector<std::string> o;
+    for (const auto& k : ordenRapido()) if (opRapida(k)->tipo == 0) o.push_back(k);
+    return o;
+}
+void NouaActivity::limitarRapido() { // (de versiones anteriores podían quedar más)
+    int botones = 0, accesos = 0;
+    bool cambio = false;
+    for (const auto& k : personalizables()) {
+        if (!m_aj.rapido.contains(k)) continue;
+        int& n = m_aj.rapidoBoton.contains(k) ? botones : accesos;
+        if (n < 4) { ++n; continue; }
+        m_aj.rapido.erase(k);
+        cambio = true;
+    }
+    if (cambio) m_aj.guardar();
+}
+
+// Arriba el brillo y el volumen; luego tus botones (hasta 4) y tus accesos (hasta 4); Acerca de la consola y Apagar;
+// y abajo de Apagar, las notificaciones: la canción que suena y cómo va la actualización.
 std::vector<Fila> NouaActivity::panelRapido() {
+    limitarRapido();
     std::vector<Fila> r;
-    for (const auto& k : ordenRapido()) {
-        const OpRapida& q = *opRapida(k);
-        if (q.tipo != 2 && !m_aj.rapido.contains(k)) continue;
-        if (k == "orden" && m_ui.enPagina() >= 2) continue;
-        Fila f = filaRapida(k);
-        f.icono = q.tipo != 1 && m_aj.rapidoBoton.contains(k) ? q.icono : nullptr;
-        r.push_back(std::move(f));
-        if (k == "apagar" && (m_ota == Ota::Bajando || m_ota == Ota::Lista)) { // abajo de apagar: cómo va la descarga
-            Fila d;
-            d.nombre = "noua nx " + m_otaV.nombre;
-            d.pulsa = [this, n = d.nombre] { m_actRapido = n; ajActualizar(); };
-            d.progreso = [this] { return m_ota == Ota::Lista ? 1.f : m_ota == Ota::Bajando ? std::clamp(m_otaPor.load(), 0, 99) / 100.f : -1.f; };
-            d.separa = true;
-            r.push_back(std::move(d));
+    r.push_back(filaRapida("brillo"));
+    r.push_back(filaRapida("volumen"));
+    for (const bool botones : {true, false})
+        for (const auto& k : personalizables()) {
+            if (!m_aj.rapido.contains(k) || m_aj.rapidoBoton.contains(k) != botones) continue;
+            if (k == "orden" && m_ui.enPagina() >= 2) continue;
+            Fila f = filaRapida(k);
+            f.icono = botones ? opRapida(k)->icono : nullptr;
+            r.push_back(std::move(f));
         }
+    r.push_back(filaRapida("acerca"));
+    r.push_back(filaRapida("apagar"));
+    std::vector<Fila> av;
+    m_cancionPanel = m_aj.musica && m_audio.hayMusica() ? m_audio.nombrePista() : std::string();
+    if (!m_cancionPanel.empty()) {
+        Fila m;
+        m.nombre = m_cancionPanel;
+        m.progreso = [this] { const double d = m_audio.duracion(); return d > 0 ? std::clamp(static_cast<float>(m_audio.segundos() / d), 0.f, 1.f) : 0.f; };
+        m.dice = [this] {
+            auto mmss = [](double t) { const int s = std::max(0, static_cast<int>(t)); char b[16]; std::snprintf(b, sizeof b, "%d:%02d", s / 60, s % 60); return std::string(b); };
+            const double d = m_audio.duracion();
+            return d > 0 ? mmss(std::min(m_audio.segundos(), d)) + " / " + mmss(d) : mmss(m_audio.segundos());
+        };
+        m.pulsa = [this] { m_aj.musicaPista.clear(); m_audio.musica({}, -1, 0); ponerMusica(); }; // A: otra canción
+        av.push_back(std::move(m));
+    }
+    if (m_ota == Ota::Bajando || m_ota == Ota::Lista) { // cómo va la descarga
+        Fila d;
+        d.nombre = "noua nx " + m_otaV.nombre;
+        d.pulsa = [this, n = d.nombre] { m_actRapido = n; ajActualizar(); };
+        d.progreso = [this] { return m_ota == Ota::Lista ? 1.f : m_ota == Ota::Bajando ? std::clamp(m_otaPor.load(), 0, 99) / 100.f : -1.f; };
+        av.push_back(std::move(d));
+    }
+    if (!av.empty()) {
+        Fila g;
+        g.clase = Fila::Dato;
+        g.grupo = true;
+        g.nombre = "Notificaciones";
+        r.push_back(std::move(g));
+        for (auto& f : av) r.push_back(std::move(f));
     }
     return r;
 }
@@ -1738,8 +1790,10 @@ void NouaActivity::ajMenosDe(int pagina) {
 // Tu panel rápido: cada opción como botón, acceso (o barra) u oculta, en el orden que quieras.
 // A toma una opción para moverla con ↑ ↓ (o tocando otra), y A otra vez la deja.
 void NouaActivity::ajRapido() {
-    const std::vector<std::string> orden = ordenRapido();
+    limitarRapido();
+    const std::vector<std::string> orden = personalizables(); // el brillo, el volumen, Acerca y Apagar van siempre
     Filas f;
+    f.grupo("Hasta 4 botones y 4 accesos");
     int elegida = -1;
     for (size_t n = 0; n < orden.size(); ++n) {
         const std::string k = orden[n];
@@ -1750,17 +1804,27 @@ void NouaActivity::ajRapido() {
         x.agarra = true;
         x.queda = true;
         x.callada = true;
-        x.dice = [this, k, t = q.tipo] {
-            if (t != 2 && !m_aj.rapido.contains(k)) return std::string(t == 1 ? "Oculta" : "Oculto");
-            return std::string(t == 1 ? "Barra" : m_aj.rapidoBoton.contains(k) ? "Botón" : "Acceso");
+        x.dice = [this, k] {
+            if (!m_aj.rapido.contains(k)) return std::string("Oculto");
+            return std::string(m_aj.rapidoBoton.contains(k) ? "Botón" : "Acceso");
         };
-        x.cambia = [this, k, t = q.tipo](int d) { // acceso → botón → oculto, y de vuelta
+        x.cambia = [this, k](int d) { // acceso → botón → oculto, y de vuelta; sin pasar de 4 botones ni de 4 accesos
             if (m_mueve.size()) return;
-            const int ahora = t != 2 && !m_aj.rapido.contains(k) ? 2 : m_aj.rapidoBoton.contains(k) ? 1 : 0;
-            const int cuantos = t == 0 ? 3 : 2;
-            int sig = (ahora + d + 3) % 3;
-            if (cuantos == 2 && t == 1) sig = ahora == 2 ? 0 : 2; // barra u oculta
-            else if (cuantos == 2) sig = ahora == 1 ? 0 : 1;      // siempre está: acceso o botón
+            const int ahora = !m_aj.rapido.contains(k) ? 2 : m_aj.rapidoBoton.contains(k) ? 1 : 0;
+            auto lleno = [this, &k](int e) {
+                if (e == 2) return false;
+                int n = 0;
+                for (const auto& o : personalizables()) n += o != k && m_aj.rapido.contains(o) && m_aj.rapidoBoton.contains(o) == (e == 1);
+                return n >= 4;
+            };
+            int sig = ahora;
+            std::string ya;
+            for (int v = 0; v < 3; ++v) {
+                sig = (sig + (d < 0 ? -1 : 1) + 3) % 3;
+                if (!lleno(sig)) break;
+                if (ya.empty()) ya = sig == 1 ? "Ya hay 4 botones" : "Ya hay 4 accesos";
+            }
+            if (!ya.empty()) m_ui.aviso(ya);
             if (sig == 2) m_aj.rapido.erase(k); else m_aj.rapido.insert(k);
             if (sig == 1) m_aj.rapidoBoton.insert(k); else m_aj.rapidoBoton.erase(k);
             m_aj.guardar();
@@ -1772,7 +1836,7 @@ void NouaActivity::ajRapido() {
             else { m_mueve.clear(); m_audio.play("confirm"); }
             ajRapido();
         };
-        if (k == m_mueve) { x.activa = true; x.sub = "Muévela con ↑ ↓ y déjala con A"; elegida = static_cast<int>(n); }
+        if (k == m_mueve) { x.activa = true; x.sub = "Muévela con ↑ ↓ y déjala con A"; elegida = static_cast<int>(n) + 1; }
         f.r.push_back(std::move(x));
     }
     f.accion("Dejar como venía", [this] {
@@ -1786,7 +1850,7 @@ void NouaActivity::ajRapido() {
     m_ui.abrirPanel("Tu panel rápido", std::move(f.r), false, [this] { m_mueve.clear(); ajustes(); });
     if (elegida >= 0) m_ui.elegirFila(elegida);
     m_ui.alTeclear(m_mueve.empty() ? std::function<bool(Boton)>() : [this](Boton b) {
-        const auto o = ordenRapido();
+        const auto o = personalizables();
         const auto it = std::find(o.begin(), o.end(), m_mueve);
         if (it == o.end()) return false;
         const size_t n = static_cast<size_t>(it - o.begin());
@@ -2343,8 +2407,11 @@ void NouaActivity::bombear() {
             case M::SleepSequence:
                 m_dormida = true;
                 m_luz.poner(noua::Luz::Apagada);
-                if (m_aj.bloqueo) m_ui.bloquear(); // así despierta ya bloqueada
-                app().setSleeping(true);
+                if (m_aj.bloqueo) { // así despierta ya bloqueada: se dibujan dos cuadros del bloqueo antes de dormir
+                    m_ui.bloquear();  // (el servicio espera un momento); si no, al despertar se veía el inicio
+                    m_dormirEn = 3;
+                    app().requestRedraw();
+                } else app().setSleeping(true);
                 break;
             case M::LockRequest: // el botón de bloqueo, si primero solo bloquea
                 if (m_dormida) break;
@@ -2354,6 +2421,7 @@ void NouaActivity::bombear() {
                 break;
             case M::WakeUp:
                 m_dormida = false;
+                m_dormirEn = 0;
                 m_cv.notify_all();
                 app().setSleeping(false);
                 app().requestRedraw();
@@ -2418,6 +2486,7 @@ void NouaActivity::tiempoDeBloqueo() {
 void NouaActivity::onUpdate(float dt) {
     m_cuadro0 = armGetSystemTick();
     m_subidas = 0;
+    if (m_dormirEn > 0) { if (--m_dormirEn == 0) app().setSleeping(true); else app().requestRedraw(); }
     dt = std::min(dt, 1.f / 30.f);
     comun::timebudget::poll();
     medir(dt);
@@ -2455,6 +2524,15 @@ void NouaActivity::onUpdate(float dt) {
         else if (app().renderEnabled()) m_audio.seguir(); // (no se abrió: sigue donde iba)
         m_audio.pausarMusica(!app().renderEnabled());
         m_audio.update();
+        if (m_ui.panel() == "Panel rápido" && !m_ui.ocupada()) { // pasó a otra canción: el panel la dice
+            const std::string c = m_aj.musica && m_audio.hayMusica() ? m_audio.nombrePista() : std::string();
+            if (c != m_cancionPanel) {
+                const int i = m_ui.filaElegida();
+                refrescaRapido();
+                m_ui.abrirPanel("Panel rápido", panelRapido(), false);
+                m_ui.elegirFila(i);
+            }
+        }
     }
     if (cruza(.4f)) { pedirUsuarios(); refrescaRapido(); }
     if (cruza(6.f)) pedirTiempos();

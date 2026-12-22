@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <future>
 #include <map>
+#include <atomic>
 #include <string>
 #include <utility>
 #include <vector>
@@ -33,6 +34,8 @@ public:
     int pista() const { return m_pista; }   // la que suena, y cuánto lleva: para seguir ahí la próxima vez
     double segundos() const;
     bool hayMusica() const { return !m_pistas.empty(); }
+    std::string nombrePista() const;        // la que suena, sin carpeta ni extensión ("" si ninguna)
+    double duracion() const { return m_dura.load(); } // cuánto dura en segundos (0: no se sabe)
 
 private:
     using Leidos = std::vector<std::pair<std::string, std::vector<unsigned char>>>;
@@ -52,6 +55,7 @@ private:
     bool m_pausada = false, m_callada = false;
     std::future<struct _Mix_Music*> m_mus;
     struct _Mix_Music* m_suena = nullptr;
+    std::atomic<double> m_dura{0};          // de la que suena: se lee del archivo al abrirla
 };
 
 } // namespace bib

@@ -90,6 +90,7 @@ private:
     void finOpciones(const Elem& e) override;
     void refrescaRapido() override;
     std::vector<Fila> panelRapido() override;
+    void abrirAjustes() override { ajustes(); }
     std::vector<Fila> panelUsuarios() override;
     std::string usuario() override { return m_aj.usuario; }
     void sonido(const char* cual) override { m_audio.play(cual); }
@@ -170,6 +171,7 @@ private:
     std::deque<Llegada> m_llegadas;
     std::vector<std::thread> m_hilos;
     std::atomic<bool> m_fin{false}, m_redLista{false}, m_dormida{false}, m_24{true};
+    int m_dormirEn = 0; // al irse a dormir: cuántos cuadros faltan (antes se dibuja el bloqueo)
     bool m_red = false;
     std::string m_clave;
     Estado m_est, m_estNuevo;
@@ -198,6 +200,9 @@ private:
     void moverRapida(const std::string& k, const std::string& a);
     std::vector<std::string> ordenRapido() const;
     Fila filaRapida(const std::string& k);
+    std::vector<std::string> personalizables() const; // las del panel rápido que se pueden poner, quitar y mover
+    void limitarRapido();                              // hasta 4 botones y 4 accesos
+    std::string m_cancionPanel;                        // la canción que dice el panel rápido: si cambia, se vuelve a armar
     std::string m_mueve;                       // Panel rápido: la opción que se está moviendo
     // La foto del usuario como fondo
     struct Foto { std::string ruta, nombre; bool captura = false; std::unique_ptr<nxui::Texture> t; };

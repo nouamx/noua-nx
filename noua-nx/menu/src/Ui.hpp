@@ -126,6 +126,7 @@ public:
     // Paneles
     virtual void refrescaRapido() {} // brillo, volumen, Wi-Fi: se leen sin detener la pantalla
     virtual std::vector<Fila> panelRapido() = 0;
+    virtual void abrirAjustes() {}                       // la burbuja del engrane, junto a la batería
     virtual std::vector<Fila> panelUsuarios() = 0;
     virtual std::string usuario() = 0;
     virtual void sonido(const char* cual) = 0;
@@ -157,6 +158,7 @@ public:
     void jugar(const Elem& e);                // abre, continúa o pregunta antes de cerrar otro
     void abrirPanel(std::string titulo, std::vector<Fila> f, bool izquierda, std::function<void()> atras = nullptr); // atras: lo que hace B
     void abrirAjustes(std::vector<Fila> secciones);
+    int filaElegida() const { return m_panel.i; }
     void elegirFila(int i) { if (i >= 0 && i < static_cast<int>(m_panel.f.size())) m_panel.i = i; }
     void alTeclear(std::function<bool(Boton)> f) { m_panel.tecla = std::move(f); } // del panel abierto; abrir otro lo quita // el panel grande: las secciones a la izquierda y la elegida a la derecha
     const std::string& panel() const { static const std::string nada; return m_panel.abierto ? m_panel.titulo : nada; }
@@ -202,6 +204,8 @@ private:
         Salto salto = Salto::No;
         float hx = 0;
         R cara;
+        C tono{}, tono2{};            // tema adaptativo: el color de su propio juego
+        std::uint64_t tonoDe = ~0ull; // de qué juego es ese color
     };
     struct Foco { Muelle x, y, w, h; bool hay = false; }; // el marco de lo elegido: se desliza de una opción a otra
     struct Panel {
@@ -256,7 +260,7 @@ private:
     bool panelVisible() const { return m_panel.abierto || !m_panel.e.quieto(.0008f) || !m_panel.b.quieto(.0008f); }
     void dibujaFoco(Lienzo& l, R r, float rad, float a);
     static void pasoFoco(Foco& f, float dt);
-    R m_rU, m_rE, m_rX, m_rJugar, m_rFoco; // dónde quedó cada cosa: de ahí nace lo que abre
+    R m_rU, m_rE, m_rG{1172, 32, 48, 48}, m_rX, m_rJugar, m_rFoco; // (m_rG: la burbuja de Ajustes) // dónde quedó cada cosa: de ahí nace lo que abre
     Boton m_ult = Boton::A;
     Muelle m_gel, m_gsx, m_gsy; // el cristal que se está tocando: cuánto cede y hacia dónde
     int m_gelP = 0;          // 1: en la pantalla, 2: en un panel
@@ -339,6 +343,7 @@ private:
     Op op() const { const Elem* e = actual(); return e ? ops(*e)[static_cast<size_t>(m_di)] : Jugar; }
     // El cristal según el tema: esmerilado oscuro o transparente. activa 0..1: el blanco esmerilado.
     void vidrio(Lienzo& l, R r, float rad, float tinte, float luz, float alfa, float activa = 0, float liso = 0, float hacia = 0);
+    void burbuja(Lienzo& l, R g, float k, float a); // la tarjeta del bloqueo (k 0) hecha burbuja de Ajustes (k 1)
     C letra(float a = 1, float activa = 0) const; // el texto sobre ese cristal
     C realce(float a) const;                      // el relleno de lo elegido
     void teclaEn(Lienzo& l, const char* s, float cx, float cy, float d, float a, bool alargada); // sobre cristal
