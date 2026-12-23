@@ -250,7 +250,9 @@ private:
     std::string m_medidas;                      // " paso=ms" de este arranque
     float m_imagenesEn = -1, m_quietaEn = -1;
     bool m_primerCuadro = false, m_medido = false;
-    bool m_pruebas = false;                     // versión de prueba (pruebas.txt): deja elegir el idioma
+    bool m_pruebas = false;                     // versión de prueba (pruebas.txt): trae el modo desarrollador
+    bool dev() const { return m_pruebas && m_aj.desarrollador; } // modo desarrollador: idioma a elegir, sonidos de Wii U y actualizar desde tu computadora
+    void ponerDesarrollador(bool si);
     std::atomic<int> m_lengua{0};               // 0 español, 1 inglés, 2 portugués (la fecha la arma otro hilo)                         // empieza, cambia o calla la música según los ajustes          // abierto todo el tiempo: abrirlo y cerrarlo cada 0.12 s atoraba el panel rápido
     std::uint64_t m_cuadro0 = 0, m_dibujo0 = 0; // para el registro de cuadros lentos
     int m_subidas = 0;              // imágenes subidas en este cuadro

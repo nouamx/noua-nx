@@ -17,6 +17,12 @@ V = 'v' + '.'.join(map(str, version(Z)))
 DATOS = open(Z, 'rb').read()
 CLAVE = zipfile.ZipFile(Z).read('switch/noua-nx/clave-ota.txt').strip()
 SHA = hashlib.sha256(DATOS).hexdigest()
+def novedades(): # las de esta versión, del LEEME que va en el paquete
+    try: t = zipfile.ZipFile(Z).read('switch/noua-nx/LEEME.txt').decode('utf-8', 'replace')
+    except KeyError: return ''
+    m = re.search(r'^NOVEDADES DE ' + re.escape(V[1:]) + r'\n(.*?)(?:\n\s*\n|\Z)', t, re.S | re.M)
+    return m[1].strip() if m else ''
+NOTAS = novedades()
 FIRMA = hmac.new(CLAVE, f'{V}\n{len(DATOS)}\n{SHA}'.encode(), 'sha256').hexdigest()
 
 class Pagina(http.server.BaseHTTPRequestHandler):
@@ -25,7 +31,7 @@ class Pagina(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == '/noua-nx.json':
             ip = self.connection.getsockname()[0]
-            d = json.dumps({'tag_name': V, 'firma': FIRMA, 'assets': [{'name': f'noua-nx-{V[1:]}.zip', 'size': len(DATOS),
+            d = json.dumps({'tag_name': V, 'body': NOTAS, 'firma': FIRMA, 'assets': [{'name': f'noua-nx-{V[1:]}.zip', 'size': len(DATOS),
                 'digest': 'sha256:' + SHA, 'browser_download_url': f'http://{ip}:{PUERTO}/noua-nx.zip'}]}).encode()
             print(f'La consola {self.client_address[0]} preguntó por la versión nueva', flush=True)
         elif self.path == '/noua-nx.zip': d = DATOS

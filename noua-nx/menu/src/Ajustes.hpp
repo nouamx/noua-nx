@@ -50,6 +50,7 @@ struct Ajustes {
     bool musicaPausa = false;
     bool verHomebrew = true;                     // la pestaña Homebrew del inicio                    // la pausó el usuario: sigue en pausa al volver
     std::string idioma;                          // "" = el de la consola; si no, "es", "en" o "pt"
+    bool desarrollador = true;                   // con pruebas.txt: apagado, se ve como la versión pública
     bool soloLectura = false;                    // modo mínimo: no se toca lo guardado
 
     bool cargar();                               // false: no había (la primera vez)

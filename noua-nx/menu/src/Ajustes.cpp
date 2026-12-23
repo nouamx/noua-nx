@@ -67,7 +67,7 @@ bool Ajustes::cargar() {
     toma(j, "alfabetico", alfabetico); toma(j, "fijos", fijos); toma(j, "caratulas", caratulas); toma(j, "enJuegos", enJuegos); toma(j, "ocultos", ocultos); toma(j, "rapido", rapido); toma(j, "rapidoBoton", rapidoBoton); toma(j, "rapidoOrden", rapidoOrden); toma(j, "alfabeticoHb", alfabeticoHb); toma(j, "menos", menos); toma(j, "menosNombre", menosNombre);
     toma(j, "ultimo", ultimo); toma(j, "hbRuta", hbRuta); toma(j, "hbPrestado", hbPrestado); toma(j, "huellaNro", huellaNro);
     toma(j, "listas", listas); toma(j, "fuente", fuente); toma(j, "sonido", sonido);
-    toma(j, "musica", musica); toma(j, "volMusica", volMusica); toma(j, "musicaPista", musicaPista); toma(j, "musicaSeg", musicaSeg); toma(j, "musicaPausa", musicaPausa); toma(j, "verHomebrew", verHomebrew); toma(j, "idioma", idioma);
+    toma(j, "musica", musica); toma(j, "volMusica", volMusica); toma(j, "musicaPista", musicaPista); toma(j, "musicaSeg", musicaSeg); toma(j, "musicaPausa", musicaPausa); toma(j, "verHomebrew", verHomebrew); toma(j, "idioma", idioma); toma(j, "desarrollador", desarrollador);
     volMusica = std::clamp(volMusica, 0, 100);
     if (j.contains("miniaturas")) toma(j, "miniaturas", miniaturas);
     else miniaturas = caratulas; // antes la carátula elegida era también la miniatura
@@ -78,7 +78,7 @@ void Ajustes::guardar() const {
     const json j = {{"tema", tema}, {"matiz", matiz}, {"saturacion", saturacion}, {"brillo", brillo}, {"bloqueo", bloqueo}, {"soloBloquea", soloBloquea}, {"foto", foto}, {"fondoNoua", fondoNoua}, {"luzHome", luzHome}, {"ultimaBusqueda", ultimaBusqueda}, {"fallosBusqueda", fallosBusqueda}, {"fotoInicio", fotoInicio}, {"vistaBloqueo", vistaBloqueo}, {"movimiento", movimiento}, {"reloj24", reloj24}, {"ampm", ampm}, {"sonidos", sonidos},
         {"clave", clave}, {"usuario", usuario}, {"uid", uid}, {"nombres", nombres}, {"fijos", fijos}, {"miniaturas", miniaturas}, {"caratulas", caratulas}, {"alfabetico", alfabetico},
         {"enJuegos", enJuegos}, {"ocultos", ocultos}, {"rapido", rapido}, {"rapidoBoton", rapidoBoton}, {"rapidoOrden", rapidoOrden}, {"alfabeticoHb", alfabeticoHb}, {"menos", menos}, {"menosNombre", menosNombre}, {"ultimo", ultimo}, {"hbRuta", hbRuta}, {"hbPrestado", hbPrestado}, {"huellaNro", huellaNro},
-        {"listas", listas}, {"fuente", fuente}, {"sonido", sonido}, {"musica", musica}, {"volMusica", volMusica}, {"musicaPista", musicaPista}, {"musicaSeg", musicaSeg}, {"musicaPausa", musicaPausa}, {"verHomebrew", verHomebrew}, {"idioma", idioma}, {"tocarDesbloquea", tocarDesbloquea}, {"tiempoBloqueo", tiempoBloqueo}, {"vistaInicio", vistaInicio}, {"verTiempo", verTiempo}};
+        {"listas", listas}, {"fuente", fuente}, {"sonido", sonido}, {"musica", musica}, {"volMusica", volMusica}, {"musicaPista", musicaPista}, {"musicaSeg", musicaSeg}, {"musicaPausa", musicaPausa}, {"verHomebrew", verHomebrew}, {"idioma", idioma}, {"desarrollador", desarrollador}, {"tocarDesbloquea", tocarDesbloquea}, {"tiempoBloqueo", tiempoBloqueo}, {"vistaInicio", vistaInicio}, {"verTiempo", verTiempo}};
     writeLater(kAjustes, j.dump(2, ' ', false, json::error_handler_t::replace));
 }
 

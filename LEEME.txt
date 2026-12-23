@@ -1,5 +1,24 @@
-nouaNX 1.8.60
+nouaNX 1.8.66
 Pantalla de inicio propia para Nintendo Switch (hecha para sistema 23.0.1 y Atmosphere 1.12.1).
+
+NOVEDADES DE 1.8.66
+- Reúne los cambios de la 1.8.61 a la 1.8.65 (abajo).
+
+NOVEDADES DE 1.8.65
+- Cuando hay una versión nueva, en azul queda solo la cápsula de la batería, y el camino azul empieza en la notificación del panel rápido y termina en "Descargar e instalar". Acerca de la consola y Actualizaciones ya no se pintan de azul.
+
+NOVEDADES DE 1.8.64
+- "Descargar desde" (en Actualizaciones) solo aparece con el modo desarrollador. La versión pública siempre se actualiza desde el repositorio oficial de GitHub.
+
+NOVEDADES DE 1.8.63
+- Panel rápido: abajo de los botones van primero los que se encienden y apagan (Bluetooth, Animaciones, Música…) y después los accesos (Tema, Controles, Álbum…). Dentro de cada grupo se respeta el orden que elegiste.
+
+NOVEDADES DE 1.8.62
+- En la versión de prueba, "Modo desarrollador" se puede poner en el panel rápido (como interruptor o como botón). Apagado, nouaNX se ve como la versión pública: toma el idioma de la consola, no ofrece los sonidos de Wii U y busca actualizaciones en GitHub.
+
+NOVEDADES DE 1.8.61
+- En Actualizaciones, si hay una versión nueva, sus novedades aparecen abajo; baja con la cruceta para leerlas.
+- Con Ajustes abierto, R abre el panel rápido.
 
 NOVEDADES DE 1.8.60
 - El nombre oficial ahora es nouaNX: así aparece en el menú, en Ajustes, en los avisos y en el menú homebrew.

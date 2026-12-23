@@ -331,7 +331,11 @@
   "Elige una canción o enciéndela abajo": "Escolha uma música ou ligue-a abaixo",
   "Mostrar pestaña de homebrew": "Mostrar aba Homebrew",
   "Pestaña de homebrew": "Aba Homebrew",
-  "Versión nueva": "Versão nova"
+  "Versión nueva": "Versão nova",
+  "Novedades": "Novidades",
+  "Modo desarrollador": "Modo desenvolvedor",
+  "Modo desarrollador activado": "Modo desenvolvedor ativado",
+  "Modo desarrollador desactivado: así la ve un usuario normal": "Modo desenvolvedor desativado: assim um usuário comum o vê"
  },
  "plantillas": {
   "{n} h jugadas": "{n} h jogadas",

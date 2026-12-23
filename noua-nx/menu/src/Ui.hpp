@@ -92,6 +92,7 @@ struct Fila { // una opción de un panel
     std::function<float()> progreso;      // una barra fina abajo, de 0 a 1 (1: lista); < 0, nada
     bool cabeza = false;                  // la primera, en lugar del título: nombre grande, sub abajo y su progreso ("1:24 / 3:41")
     bool fija = false;                    // las últimas: quedan abajo del panel, sin recorrerse con lo demás
+    bool parrafo = false;                 // Dato: el nombre es un texto largo, en varios renglones
 };
 
 class Consola {
@@ -389,6 +390,9 @@ std::string claveOrden(const std::string& s);
 // Parte un texto en líneas que caben en `w` (la última se corta con puntos).
 std::vector<std::string> renglones(Lienzo& l, const std::string& s, Fuente f, float w, int max);
 std::string recorta(Lienzo& l, const std::string& s, Fuente f, float w);
+
+// Las notas de una versión (Markdown de GitHub) en filas: los títulos, como grupo; lo demás, en párrafos.
+std::vector<Fila> filasNotas(const std::string& md);
 
 // Un paisaje suave de ondas para lo que no tiene arte propio (RGBA, w*h*4).
 std::vector<std::uint8_t> paisajeSuave(int w, int h, std::uint32_t oscuro, std::uint32_t medio, std::uint32_t claro, int semilla);

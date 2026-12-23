@@ -6,6 +6,8 @@
 #include <cctype>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
+#include <sstream>
 
 namespace noua {
 namespace {
@@ -108,6 +110,30 @@ void Muelle::paso(float dt, float k, float z) {
     if (quieto(.0004f)) { v = t; s = 0; } // (los que van de 0 a 1 mueven cientos de píxeles: más grueso se nota el salto)
 }
 bool Muelle::quieto(float e) const { return std::fabs(v - t) < e && std::fabs(s) < e * 8; }
+
+std::vector<Fila> filasNotas(const std::string& md) {
+    std::vector<Fila> r;
+    std::istringstream in(md);
+    for (std::string t; std::getline(in, t);) {
+        while (!t.empty() && (t.back() == '\r' || t.back() == ' ')) t.pop_back();
+        std::size_t sangria = 0;
+        while (sangria < t.size() && t[sangria] == ' ') ++sangria;
+        t.erase(0, sangria);
+        for (const char* m : {"**", "__", "`"}) for (std::size_t k; (k = t.find(m)) != std::string::npos;) t.erase(k, std::strlen(m));
+        const bool titulo = t.rfind("#", 0) == 0;
+        while (!t.empty() && (t[0] == '#' || t[0] == ' ')) t.erase(0, 1);
+        if (t.empty() || t.rfind("Instalación", 0) == 0) continue;
+        const bool punto = t.size() > 1 && (t[0] == '-' || t[0] == '*') && t[1] == ' ';
+        if (!punto && !titulo && sangria && !r.empty() && r.back().parrafo) { r.back().nombre += " " + t; continue; } // sigue el renglón de arriba
+        if (punto) t = (sangria ? "      – " : "• ") + t.substr(2);
+        Fila d;
+        d.clase = Fila::Dato;
+        d.nombre = t;
+        (titulo ? d.grupo : d.parrafo) = true;
+        r.push_back(std::move(d));
+    }
+    return r;
+}
 
 std::string recorta(Lienzo& l, const std::string& s0, Fuente f, float w) {
     const std::string s = idioma::ver(s0); // se recorta ya traducido
@@ -675,6 +701,11 @@ void Ui::panelBoton(Panel& p, Boton b) {
         if (b == Boton::B && !p.atras) { p.enLado = true; con.sonido("hide_modal"); return; }
         if (b == Boton::Home) { cerrar(); return; }
     }
+    if (n && b == Boton::Aba && &p == &m_panel && p.desp + 1 < p.tope) { // abajo de lo último que se elige aún hay texto: se recorre
+        bool despues = false;
+        for (int k = p.i + 1; k < n; ++k) despues |= p.f[static_cast<size_t>(k)].clase != Fila::Dato && !(boton_(k) && boton_(p.i) && ini[static_cast<size_t>(k)] == ini[static_cast<size_t>(p.i)]);
+        if (!despues) { p.libre = true; p.desp = std::min(p.tope, p.desp + 160); con.sonido("navigation"); return; }
+    }
     if (n && (b == Boton::Arr || b == Boton::Aba)) {
         const bool baja = b == Boton::Aba;
         if (boton_(p.i)) p.i = baja ? ini[static_cast<size_t>(p.i)] + cnt[static_cast<size_t>(p.i)] - 1 : ini[static_cast<size_t>(p.i)]; // cada renglón de botones es uno
@@ -694,7 +725,12 @@ void Ui::panelBoton(Panel& p, Boton b) {
     else if (b == Boton::B && p.atras) { const auto f = p.atras; con.sonido("hide_modal"); p.abierto = false; p.e.t = 0; f(); }
     else if (b == Boton::B || b == Boton::Home) cerrar();
     else if (&p == &m_menu) { if (b == Boton::X) cerrar(); }
-    else if (b == Boton::L || b == Boton::Rr) {
+    else if (b == Boton::Rr && &p == &m_panel && p.grande) { // en Ajustes, R: el cristal se encoge y queda el panel rápido
+        p.abierto = false;
+        p.grande = p.enLado = false;
+        p.g.t = 0;
+        boton(b);
+    } else if (b == Boton::L || b == Boton::Rr) {
         const bool otro = (b == Boton::L) != p.izq;
         cerrar();
         if (otro) boton(b);
@@ -1751,6 +1787,11 @@ void Ui::dibujaFila(Lienzo& l, Panel& p, int i, R r, float a) {
     const Fila& f = p.f[static_cast<size_t>(i)];
     const bool elegida = p.i == i && (&p == &m_lado ? m_panel.enLado : &p == &m_panel ? !(m_panel.grande && m_panel.enLado) : true);
     if (f.grupo) { l.texto(f.nombre, r.x + 18, r.y + r.h - 13, F16, letra(.62f * a)); return; }
+    if (f.parrafo) {
+        float y = r.y + 19;
+        for (const auto& t : renglones(l, f.nombre, F18, r.w - 36, 40)) { l.texto(t, r.x + 18, y, F18, letra(.82f * a)); y += 26; }
+        return;
+    }
     if (f.cabeza) { // la canción: su nombre grande (corre si no cabe), el artista y cuánto va
         const float x = r.x + 10, w = r.w - 20, bat = m_panel.izq ? 0 : lim(m_bat.v);
         corre(l, f.nombre, x, r.y + 28, F24, letra(a), w - 100 * bat, true, false); // (a la derecha, la batería)
@@ -1944,7 +1985,8 @@ void Ui::dibujaPanel(Lienzo& l) { // la cápsula de su esquina se abre hasta ser
     std::vector<R> rs;
     int botones = 0;
     int grupos = 0, separan = 0;
-    for (const Fila& f : m_panel.f) { botones += f.icono != nullptr; grupos += f.grupo; separan += f.separa; }
+    int parrafos = 0;
+    for (const Fila& f : m_panel.f) { botones += f.icono != nullptr; grupos += f.grupo; separan += f.separa; parrafos += f.parrafo; }
     std::vector<int> ini, cnt;
     renglones(m_panel.f, ini, cnt);
     auto anchoBoton = [&](size_t i) { return (cw - 10.f * static_cast<float>(cnt[i] - 1)) / static_cast<float>(cnt[i]); }; // cuatro: cuadrados; menos: más anchos
@@ -1952,7 +1994,7 @@ void Ui::dibujaPanel(Lienzo& l) { // la cápsula de su esquina se abre hasta ser
     for (size_t i = 0; i < m_panel.f.size(); ++i)
         if (ini[i] == static_cast<int>(i)) altoBotones += std::min(anchoBoton(i), 80.5f) + 10 + (i == 0 || !m_panel.f[i - 1].icono ? 6 : 0);
     const float titulos = grupos * 36.f + separan * 20.f;
-    const float simple = std::clamp((alto - altoBotones - titulos) / std::max<size_t>(1, m_panel.f.size() - botones - grupos) - .5f, grupos ? 45.f : 51.f, 57.f); // que quepan sin recorrer
+    const float simple = std::clamp((alto - altoBotones - titulos) / std::max<size_t>(1, m_panel.f.size() - botones - grupos - parrafos) - .5f, grupos ? 45.f : 51.f, parrafos ? 51.f : 57.f); // que quepan sin recorrer (con párrafos se recorre igual)
     for (size_t i = 0; i < m_panel.f.size(); ++i) {
         const Fila& f = m_panel.f[i];
         if (f.fija) {
@@ -1972,7 +2014,7 @@ void Ui::dibujaPanel(Lienzo& l) { // la cápsula de su esquina se abre hasta ser
             if (ultimo) y += bh + 10;
             continue;
         }
-        const float h = f.cabeza ? 112 : f.grupo ? 36 : f.pinta ? 88 : f.ancha ? 66 : f.foto || f.redonda ? 76 : !f.sub.empty() ? 70 : simple;
+        const float h = f.parrafo ? 12 + 26.f * static_cast<float>(renglones(l, f.nombre, F18, cw - 36, 40).size()) : f.cabeza ? 112 : f.grupo ? 36 : f.pinta ? 88 : f.ancha ? 66 : f.foto || f.redonda ? 76 : !f.sub.empty() ? 70 : simple;
         rs.push_back({x + 24, y, cw, h});
         if (static_cast<int>(i) == m_panel.i) { foco0 = y; foco1 = y + h; }
         y += h + ((f.foto || f.redonda) && !f.ancha ? 6 : 0) + (f.grupo && &f != &m_panel.f.back() && (&f + 1)->ancha ? 8 : 0);
