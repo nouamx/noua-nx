@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reparte noua nx a la consola por la red de casa. Déjalo abierto mientras actualizas; Ctrl+C lo cierra.
+"""Reparte nouaNX a la consola por la red de casa. Déjalo abierto mientras actualizas; Ctrl+C lo cierra.
 uso: python3 repartir.py [noua-nx-X.Y.Z.zip]   (sin nada: el más nuevo de entrega/)"""
 import glob, hashlib, hmac, http.server, json, os, re, socket, sys, threading, zipfile
 
@@ -59,6 +59,6 @@ if __name__ == '__main__':
     ip = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try: ip.connect(('192.168.0.1', 9)); mia = ip.getsockname()[0]
     except OSError: mia = '?'
-    print(f'Repartiendo noua nx {V} en {mia}. En la consola: Ajustes > Acerca de la consola > Actualizaciones > Buscar actualización', flush=True)
+    print(f'Repartiendo nouaNX {V} en {mia}. En la consola: Ajustes > Acerca de la consola > Actualizaciones > Buscar actualización', flush=True)
     try: srv.serve_forever()
     except KeyboardInterrupt: pass

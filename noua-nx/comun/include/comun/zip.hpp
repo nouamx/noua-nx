@@ -1,4 +1,4 @@
-// noua nx: lee un zip (sin compresión o deflate), lo justo para las actualizaciones. Solo usa zlib.
+// nouaNX: lee un zip (sin compresión o deflate), lo justo para las actualizaciones. Solo usa zlib.
 #pragma once
 #include <zlib.h>
 #include <algorithm>

@@ -20,7 +20,7 @@ inline constexpr const char* kMenuArrancando = "sdmc:/config/noua-nx/menu_starti
 // .nro scan, so what breaks on some consoles can't stop HOME. The file keeps the rest of this
 // boot's starts safe too (one crash each time back from a game would be worse).
 inline constexpr const char* kMenuSeguro = "sdmc:/config/noua-nx/menu_safe";
-inline std::atomic<bool> g_cutDownloads{false}; // noua nx se cierra: se cortan las descargas
+inline std::atomic<bool> g_cutDownloads{false}; // nouaNX se cierra: se cortan las descargas
 inline bool g_safeStart = false;
 inline bool g_minimo = false; // ni el arranque seguro pudo: solo la lista y los menús
 // config/noua-nx/start.log: how far a start got, written at once (a crash loses what

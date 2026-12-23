@@ -1102,6 +1102,7 @@ static void noteSleep(char what) {
 // It answers with LockFramePresented or EnterSleep; a menu that doesn't must not
 // take the power button away: mainLoop() sleeps then, and so does a second press.
 static uint64_t g_lockAskedAt = 0;
+static uint64_t g_wokeAt = 0; // noua-nx: the press that wakes the console can arrive again as a power-button press
 static constexpr uint64_t kLockAnswerNs = 1'000'000'000ULL;
 
 static void startSleepSequence(const char* source) {
@@ -1362,6 +1363,7 @@ static void finishSleepSequence() {
             daemon::lifecycle::State::Active);
     }
     comun::FileLog::log("[power] wake");
+    g_wokeAt = armGetSystemTick();
     g_batteryRefreshPending.store(true);
     const bool lockEnabled = lock_screen::enabled();
     if (g_foregroundAppletActive && !lockEnabled) {
@@ -1464,6 +1466,10 @@ static bool handleAppletMessages() {
         break;
 
         case 22: // power button
+        if (g_wokeAt && armTicksToNs(armGetSystemTick() - g_wokeAt) < 1'500'000'000ULL) {
+            comun::FileLog::log("[ae] -> power press right after waking: ignored");
+            break;
+        }
         if (lockBeforeSleep()) {
             comun::FileLog::log("[ae] -> Lock, screen on");
             break;

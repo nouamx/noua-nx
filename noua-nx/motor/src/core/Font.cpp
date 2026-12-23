@@ -63,7 +63,7 @@ std::vector<Font::FallbackData>& Font::fallbackData() {
 
 void Font::addFallback(const void* data, std::size_t size) {
     for (const auto& f : fallbackData())
-        if (f.data == data) return; // noua nx: otra pantalla ya la puso
+        if (f.data == data) return; // nouaNX: otra pantalla ya la puso
     if (data && size) fallbackData().push_back({data, size});
 }
 

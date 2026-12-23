@@ -4,7 +4,7 @@ add_repositories("switch-repo https://github.com/PoloNX/switch-repo.git")
 includes("toolchain/*.lua")
 add_rules("mode.debug", "mode.release")
 
-local version = "1.8.54"
+local version = "1.8.60"
 set_version(version)
 add_requires("libsdl", "libsdl_mixer", "libsdl_ttf", "zlib", "libwebp", "nlohmann_json", "libcurl", "deko3d", {configs = {toolchains = "devkita64"}})
 
@@ -51,7 +51,7 @@ target("cargador")
     set_values("switch.format", "nro")
 target_end()
 
--- noua nx.nro: lo vuelve a poner como menú de inicio.
+-- nouaNX.nro: lo vuelve a poner como menú de inicio.
 target("activador")
     set_kind("binary")
     if not is_plat("cross") then return end
@@ -62,7 +62,7 @@ target("activador")
     add_includedirs("comun/include")
     add_packages("zlib")
     add_syslinks("nx")
-    set_values("switch.name", "noua nx")
+    set_values("switch.name", "nouaNX")
     set_values("switch.author", "noua")
     set_values("switch.version", version)
     set_values("switch.icon", "recursos/icono.jpg")
@@ -95,7 +95,7 @@ target("servicio")
     set_values("switch.format", "nsp")
 target_end()
 
--- noua nx: lo que se ve.
+-- nouaNX: lo que se ve.
 target("menu")
     set_kind("binary")
     if not is_plat("cross") then return end

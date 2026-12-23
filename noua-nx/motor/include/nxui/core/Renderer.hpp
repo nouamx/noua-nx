@@ -133,7 +133,7 @@ public:
 
     // Post-processing
     void captureToOffscreen(bool reuseIfValid = false, int target = 0);
-    // noua nx: qué copia de lo de atrás usa el cristal: 0 el fondo, 1 un panel, 2 una pregunta.
+    // nouaNX: qué copia de lo de atrás usa el cristal: 0 el fondo, 1 un panel, 2 una pregunta.
     void setGlassLayer(int layer) { m_glassBlur = layer ? 2 + layer * 2 : 0; m_glassSharp = layer ? 3 + layer * 2 : 2; }
     void captureGlass();
     void copyOffscreen(int srcTarget, int dstTarget);
@@ -143,10 +143,10 @@ public:
     void drawLiquidGlass(int target, const Rect& panelRect, float radius,
                          const Color& tint, float opacity = 1.f,
                          float shade = 0.f);
-    // noua nx: el cristal de noua_glass_fsh.glsl. Destino 0: lo de atrás desenfocado; 2: sin desenfocar.
+    // nouaNX: el cristal de noua_glass_fsh.glsl. Destino 0: lo de atrás desenfocado; 2: sin desenfocar.
     void drawNouaGlass(const Rect& r, float radius, float tint, float light, float opacity, float white, float clear = 0.f,
                        const Color& tone = Color(0.f, 0.f, 0.f, 0.f), const Color& tone2 = Color(0.f, 0.f, 0.f, 0.f), float smooth = 0.f);
-    // noua nx: la gota de noua_lente_fsh.glsl, sobre lo que ya se dibujó (copia solo ese pedazo, en el destino 3).
+    // nouaNX: la gota de noua_lente_fsh.glsl, sobre lo que ya se dibujó (copia solo ese pedazo, en el destino 3).
     void drawNouaLens(const Rect& r, float radius, float zoom, float bend, float opacity);
     void applyBlur(float radius = 1.0f, int passes = 2, int target = 0);
     void applyWave(float time, float amplitude, float frequency);

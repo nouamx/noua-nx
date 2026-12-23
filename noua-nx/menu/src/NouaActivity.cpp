@@ -1,4 +1,4 @@
-// noua nx: la pantalla en el Switch (ver NouaActivity.hpp).
+// nouaNX: la pantalla en el Switch (ver NouaActivity.hpp).
 #include "Arranque.hpp"
 #include "DebugLog.hpp"
 #include "Carpetas.hpp"
@@ -280,7 +280,7 @@ bool NouaActivity::onCreate() {
     u64 total = 0;
     svcGetInfo(&total, InfoType_TotalMemorySize, CUR_PROCESS_HANDLE, 0);
     nxui::GpuDevice::setImageBudget(std::clamp<u64>(total / 4, 64ull << 20, 160ull << 20));
-    bib::startStep("noua nx: arranca");
+    bib::startStep("nouaNX: arranca");
     marca("pantalla");
     std::error_code ec;
     if (!bib::g_minimo) noua::carpetas::preparar(); // todo lo tuyo, en sdmc:/noua_nx (y lo de antes se muda ahí)
@@ -310,7 +310,7 @@ bool NouaActivity::onCreate() {
             if (R_SUCCEEDED(plGetSharedFontByType(&f, t))) nxui::Font::addFallback(f.address, f.size);
         }
     m_lienzo = std::make_unique<LienzoNx>();
-    if (!m_lienzo->cargar(gpu, ren)) { bib::startStep("noua nx: falta una tipografía"); return false; }
+    if (!m_lienzo->cargar(gpu, ren)) { bib::startStep("nouaNX: falta una tipografía"); return false; }
     marca("letras");
 
     for (const Sis& s : kSis) {
@@ -366,7 +366,7 @@ bool NouaActivity::onCreate() {
     m_hilos.emplace_back([this] { estadoHilo(); });
     m_creada = true;
     marca("listo");
-    bib::startStep("noua nx: lista");
+    bib::startStep("nouaNX: lista");
     return true;
 }
 
@@ -1095,6 +1095,7 @@ void NouaActivity::ocultar(const Elem& e) {
     publicar();
 }
 void NouaActivity::desbloqueada() { // se suspendió jugando: de vuelta al juego
+    m_tocaDiaria = true; // el primer desbloqueo del día busca actualización
     if (!m_despierta) return;
     m_despierta = false;
     if (m_lanzador.suspendedTitleId()) m_ui.boton(Boton::Home);
@@ -1299,6 +1300,11 @@ void NouaActivity::limitarRapido() { // (de versiones anteriores podían quedar 
 
 // Arriba el brillo y el volumen; luego tus botones (hasta 4) y tus accesos (hasta 4); Acerca de la consola y Apagar;
 // y abajo de Apagar, las notificaciones: la canción que suena y cómo va la actualización.
+void NouaActivity::rapidoAbierto() { // cada vez que se abre, busca actualización sin avisar (la del día lleva su propia cuenta)
+    if (m_ota != Ota::Nada || bib::g_minimo) return;
+    otaBuscar(true);
+    m_otaAcerca = true;
+}
 std::vector<Fila> NouaActivity::panelRapido() {
     limitarRapido();
     std::vector<Fila> r;
@@ -1329,9 +1335,16 @@ std::vector<Fila> NouaActivity::panelRapido() {
         m.queda = true;
         av.push_back(std::move(m));
     }
+    if (m_ota == Ota::Hay) { // la encontró: A lleva a descargarla
+        Fila d;
+        d.nombre = "nouaNX " + m_otaV.nombre;
+        d.sub = "Versión nueva";
+        d.pulsa = [this, n = d.nombre] { m_actRapido = n; ajActualizar(); };
+        av.push_back(std::move(d));
+    }
     if (m_ota == Ota::Bajando || m_ota == Ota::Lista) { // cómo va la descarga
         Fila d;
-        d.nombre = "noua nx " + m_otaV.nombre;
+        d.nombre = "nouaNX " + m_otaV.nombre;
         d.pulsa = [this, n = d.nombre] { m_actRapido = n; ajActualizar(); };
         d.progreso = [this] { return m_ota == Ota::Lista ? 1.f : m_ota == Ota::Bajando ? std::clamp(m_otaPor.load(), 0, 99) / 100.f : -1.f; };
         av.push_back(std::move(d));
@@ -1510,8 +1523,8 @@ void NouaActivity::reiniciar() {
 }
 
 void NouaActivity::desactivar() { // vuelve el menú de Nintendo; noua-nx.nro lo reactiva
-    if (!std::filesystem::exists("sdmc:/switch/noua-nx/noua-nx.nro")) { m_ui.aviso("Falta noua-nx.nro para poder volver. Actualiza noua nx primero"); return; }
-    if (!std::filesystem::exists("sdmc:/hbmenu.nro") && !std::filesystem::exists("sdmc:/hbmenu.nro.noua-original")) { m_ui.aviso("Falta hbmenu.nro en la tarjeta SD: sin él no podrías volver a noua nx"); return; }
+    if (!std::filesystem::exists("sdmc:/switch/noua-nx/noua-nx.nro")) { m_ui.aviso("Falta noua-nx.nro para poder volver. Actualiza nouaNX primero"); return; }
+    if (!std::filesystem::exists("sdmc:/hbmenu.nro") && !std::filesystem::exists("sdmc:/hbmenu.nro.noua-original")) { m_ui.aviso("Falta hbmenu.nro en la tarjeta SD: sin él no podrías volver a nouaNX"); return; }
     if (comun::ota::leer("sdmc:").fase == "lista") { m_ui.aviso("Termina primero de instalar la actualización"); return; }
     Fila no{.nombre = "Cancelar"}, si{.nombre = "Desactivar y reiniciar", .roja = true};
     si.pulsa = [this] {
@@ -1519,15 +1532,15 @@ void NouaActivity::desactivar() { // vuelve el menú de Nintendo; noua-nx.nro lo
         if (comun::activar::desactivar("sdmc:") != comun::activar::Fue::Bien) { m_ui.aviso("No se pudo desactivar. Todo sigue igual"); return; }
         m_lanzador.reboot();
     };
-    m_ui.preguntar("¿Desactivar noua nx? La consola se reinicia con el menú de Nintendo." + std::string(abierto() ? " Se cierra " + nombreAbierto() + "." : "")
-        + " Para volver, abre noua nx desde el menú homebrew.", {no, si});
+    m_ui.preguntar("¿Desactivar nouaNX? La consola se reinicia con el menú de Nintendo." + std::string(abierto() ? " Se cierra " + nombreAbierto() + "." : "")
+        + " Para volver, abre nouaNX desde el menú homebrew.", {no, si});
 }
 
 void NouaActivity::ajustes() {
     m_mueve.clear();
     m_cs = bib::readConsoleSettings();
     Filas f;
-    f.grupo("noua nx"); // cómo se ve y cómo se usa el menú
+    f.grupo("nouaNX"); // cómo se ve y cómo se usa el menú
     f.accion("Apariencia", [this] { ajPantalla(); });
     f.accion("Panel rápido", [this] { ajRapido(); });
     f.accion("Juegos y homebrew", [this] { ajJuegos(); });
@@ -1560,7 +1573,7 @@ void NouaActivity::verFondo() {
         return c;
     });
 }
-// El wallpaper de noua nx pasa una vez a la carpeta wallpapers; si es la primera vez que arranca, también es el fondo.
+// El wallpaper de nouaNX pasa una vez a la carpeta wallpapers; si es la primera vez que arranca, también es el fondo.
 // Se copia a mano y se comprueba: si quedó vacío, o es el de la 1.8.18 (que no abría), se pone otra vez.
 void NouaActivity::fondoNoua(bool primera) {
     namespace fs = std::filesystem;
@@ -2347,14 +2360,13 @@ void NouaActivity::medir() { // una vez por segundo, y solo mientras se ve
 void NouaActivity::ajAcerca(bool entra) {
     if (entra) {
         m_cs = bib::readConsoleSettings(); // se puede llegar sin pasar por Ajustes
-        if (m_ota == Ota::Nada) { otaBuscar(true); m_otaAcerca = true; } // cada vez que se entra, busca solo
     }
     Filas f;
     const bool nueva = m_ota == Ota::Hay || m_ota == Ota::Bajando || m_ota == Ota::Lista;
     const std::string estado = nueva ? "Hay una versión nueva: " + m_otaV.nombre
         : m_ota == Ota::Buscando ? "Buscando…"
         : !m_otaMsg.empty() ? m_otaMsg
-        : "noua nx " + std::string(comun::kVersion);
+        : "nouaNX " + std::string(comun::kVersion);
     f.accion("Actualizaciones", [this] { m_actRapido.clear(); ajActualizar(); }, estado).azul = camino();
     f.accion("Fecha y hora", [this] { ajFecha(); }, m_est.fecha.empty() ? m_est.hora : m_est.fecha + ", " + m_est.hora);
     f.grupo("Consola");
@@ -2362,7 +2374,7 @@ void NouaActivity::ajAcerca(bool entra) {
     if (!m_cs.atmosphere.empty()) f.dato("Atmosphère", m_cs.atmosphere);
     f.dato("N.º de serie", m_cs.serial.empty() ? "—" : m_cs.serial);
     f.dato("Dirección IP", m_cs.ip.empty() ? "Sin conexión" : m_cs.ip);
-    f.grupo("noua nx");
+    f.grupo("nouaNX");
     f.dato("Versión", comun::kVersion);
     m_medT = armGetSystemTick(); m_medC = app().presentedFrames();
     m_medFps = "…";
@@ -2370,7 +2382,7 @@ void NouaActivity::ajAcerca(bool entra) {
     f.dato("RAM", [this] { medir(); return m_medMem; });
     f.dato("Carátulas", [this] { return std::to_string(app().gpu().imageMemoryUsed() >> 20) + " MB"; });
     f.dato("FPS", [this] { medir(); return m_medFps; });
-    Fila& d = f.accion("Desactivar noua nx", [this] { desactivar(); });
+    Fila& d = f.accion("Desactivar nouaNX", [this] { desactivar(); });
     d.roja = d.separa = true;
     m_ui.abrirPanel("Acerca de la consola", std::move(f.r), false, [this] { if (m_acercaRapido) abrirRapido("Acerca de la consola"); else ajustes(); }); // vuelve a donde se vino
 }
@@ -2425,7 +2437,12 @@ void NouaActivity::otaPaso() {
         const bool nueva = mal.empty() && ota::masNueva(m_otaV.nombre, comun::kVersion);
         m_ota = nueva ? Ota::Hay : Ota::Nada;
         m_otaMsg = !mal.empty() ? mal : nueva ? "" : "Tienes la versión más reciente";
-        if (nueva && !viendo && !enAcerca) m_ui.aviso("Hay una versión nueva de noua nx en Acerca de la consola");
+        const bool enRapido = m_ui.panel() == "Panel rápido";
+        if (nueva && enRapido && !m_ui.ocupada()) { // sale en sus notificaciones
+            const int i = m_ui.filaElegida();
+            m_ui.abrirPanel("Panel rápido", panelRapido(), false);
+            m_ui.elegirFila(i);
+        } else if (nueva && !viendo && !enAcerca) m_ui.aviso("Hay una versión nueva de nouaNX en Acerca de la consola");
         else if (!nueva && !m_otaCallada) m_ui.aviso(m_otaMsg);
         if (m_otaCallada && !m_otaAcerca) { // la búsqueda del día: si falla, otra vez en 10 minutos, hasta 3 veces; luego, solo a mano
             m_aj.fallosBusqueda = mal.empty() ? 0 : m_aj.fallosBusqueda + 1;
@@ -2461,7 +2478,7 @@ void NouaActivity::ajActualizar() {
             break;
         }
         case Ota::Lista:
-            if (m_otaRapida) f.accion("Instalar ahora", [this] { m_luz.poner(noua::Luz::Apagada); m_lanzador.installUpdate(); }, "Solo se reinicia noua nx");
+            if (m_otaRapida) f.accion("Instalar ahora", [this] { m_luz.poner(noua::Luz::Apagada); m_lanzador.installUpdate(); }, "Solo se reinicia nouaNX");
             else f.accion("Reiniciar para instalar", [this] { m_luz.poner(noua::Luz::Apagada); m_lanzador.reboot(); }, "Esta versión necesita reiniciar la consola");
             f.r.back().azul = camino(); // el final del camino
             break;
@@ -2525,6 +2542,7 @@ void NouaActivity::bombear() {
                 break;
             case M::SleepSequence:
                 m_dormida = true;
+                m_quieta = 0;
                 m_luz.poner(noua::Luz::Apagada);
                 if (m_aj.bloqueo) { // así despierta ya bloqueada: se dibujan dos cuadros del bloqueo antes de dormir
                     m_ui.bloquear();  // (el servicio espera un momento); si no, al despertar se veía el inicio
@@ -2534,6 +2552,7 @@ void NouaActivity::bombear() {
                 break;
             case M::LockRequest: // el botón de bloqueo, si primero solo bloquea
                 if (m_dormida) break;
+                if (m_despertoEn && armTicksToNs(armGetSystemTick() - m_despertoEn) < 1'500'000'000ULL) break; // el mismo botón que la despertó
                 if (m_ui.bloqueada()) { m_lanzador.enterSleep(); break; }
                 m_ui.bloquear(true);
                 ordenes::sendSimple(comun::smi::SystemMessage::LockFramePresented);
@@ -2541,6 +2560,9 @@ void NouaActivity::bombear() {
             case M::WakeUp:
                 m_dormida = false;
                 m_dormirEn = 0;
+                m_despertoEn = armGetSystemTick();
+                if (!m_aj.bloqueo) m_tocaDiaria = true; // sin bloqueo, despertar cuenta como desbloquear
+                m_quieta = 0; // el tiempo dormida no cuenta como quieta: si no, al despertar ya bloqueada se volvía a suspender
                 m_cv.notify_all();
                 app().setSleeping(false);
                 app().requestRedraw();
@@ -2572,13 +2594,15 @@ void NouaActivity::entradas(float dt) {
     }
     if (held < 0) m_repiteB = -1;
     else if ((m_repite -= dt) <= 0) { m_repite = m_ui.enGama() && held < 2 ? .035f : .11f; m_ui.boton(dir[held].n); }
+    const bool rInicio = m_ui.rAbreRapido(); // antes de los botones: si R cierra el panel, no debe volver a abrirlo al soltarla
     static const struct { B b; Boton n; } bot[] = {{B::A, Boton::A}, {B::B, Boton::B}, {B::X, Boton::X}, {B::Y, Boton::Y}, {B::Plus, Boton::Mas}, {B::Minus, Boton::Menos}, {B::L, Boton::L}, {B::R, Boton::Rr}, {B::ZL, Boton::ZL}, {B::ZR, Boton::ZR}};
     for (const auto& x : bot)
-        if (in.isDown(x.b)) { m_ui.boton(x.n); break; }
-    // R abre el panel rápido; si se mantiene, el panel se vuelve Ajustes
-    if (in.isDown(B::R)) { m_rMantiene = m_ui.panel() == "Panel rápido"; m_rLleva = 0; }
+        if (in.isDown(x.b) && !(x.b == B::R && rInicio)) { m_ui.boton(x.n); break; } // R en el inicio: abajo decide
+    // R en el inicio: un toque abre el panel rápido (al soltarla); mantenida, abre Ajustes sin pasar por el panel
+    if (in.isDown(B::R) && rInicio) { m_rMantiene = true; m_rLleva = 0; }
     if (m_rMantiene) {
-        if (!in.isHeld(B::R) || m_ui.panel() != "Panel rápido") m_rMantiene = false;
+        if (!m_ui.rAbreRapido()) m_rMantiene = false; // otra cosa tomó la pantalla
+        else if (!in.isHeld(B::R)) { m_rMantiene = false; m_ui.boton(Boton::Rr); }
         else if ((m_rLleva += dt) >= .45f) { m_rMantiene = false; sonido("activation"); ajustes(); }
     }
     if (m_ui.escribiendo() && in.isHeld(B::B)) { // borrar seguido
@@ -2621,14 +2645,14 @@ void NouaActivity::onUpdate(float dt) {
         std::filesystem::remove(bib::kMenuArrancando, ec);
         bib::startLogEnd();
         if (const auto e = comun::ota::leer("sdmc:"); e.fase == "instalada" || e.fase == "deshecha") {
-            m_ui.aviso(e.fase == "instalada" ? "noua nx se actualizó a " + e.version : "La versión " + e.version + " no se pudo instalar. Sigue la anterior");
+            m_ui.aviso(e.fase == "instalada" ? "nouaNX se actualizó a " + e.version : "La versión " + e.version + " no se pudo instalar. Sigue la anterior");
             m_otaLimpia = std::async(std::launch::async, [] { aparte(); comun::ota::confirmar("sdmc:"); });
         } else if (e.fase.empty()) { // un respaldo que se quedó a medio borrar estorbaría a la siguiente actualización
             m_otaLimpia = std::async(std::launch::async, [] { aparte(); comun::ota::borrar(std::string("sdmc:") + comun::ota::kCarpeta + "/respaldo"); });
         }
         if (bib::g_safeStart && (bib::g_minimo || !std::filesystem::exists(bib::kMenuSeguro, ec))) {
             if (!comun::recovery::enabled()) std::ofstream(bib::kMenuSeguro, std::ios::trunc) << (bib::g_minimo ? 2 : 1); // así siguen los demás arranques
-            m_ui.aviso(bib::g_minimo ? "noua nx arrancó en modo mínimo, sin imágenes ni ajustes, hasta reiniciar" : "noua nx arrancó en modo seguro, sin internet, hasta reiniciar");
+            m_ui.aviso(bib::g_minimo ? "nouaNX arrancó en modo mínimo, sin imágenes ni ajustes, hasta reiniciar" : "nouaNX arrancó en modo seguro, sin internet, hasta reiniciar");
         }
     }
     bombear();
@@ -2662,9 +2686,11 @@ void NouaActivity::onUpdate(float dt) {
     }
     if (cruza(.4f)) { pedirUsuarios(); refrescaRapido(); }
     if (cruza(6.f)) pedirTiempos();
-    // Una vez al día: a las 00:00 si noua nx está abierto, o la primera vez que se abre ese día. Si falla, hasta 3 intentos.
+    // Una vez al día: en el primer desbloqueo de ese día (sin bloqueo: al abrirse o despertar). Si falla, hasta 3 intentos.
+    if (!m_aj.bloqueo && cruza(1.f)) m_tocaDiaria = true;
     if (m_t > 9.f && !bib::g_safeStart && !bib::g_minimo && m_ota == Ota::Nada && m_dia > 0) {
-        const bool nuevoDia = m_dia != m_aj.ultimaBusqueda;
+        const bool nuevoDia = m_tocaDiaria && m_dia != m_aj.ultimaBusqueda;
+        m_tocaDiaria = false;
         const bool reintento = !nuevoDia && m_aj.fallosBusqueda > 0 && m_aj.fallosBusqueda < 3 && m_t >= m_otaOtraVez;
         if (nuevoDia || reintento) {
             if (nuevoDia) { m_aj.ultimaBusqueda = m_dia; m_aj.fallosBusqueda = 0; }

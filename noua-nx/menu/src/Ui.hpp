@@ -1,4 +1,4 @@
-// noua nx: la pantalla de inicio, sin nada propio de la consola.
+// nouaNX: la pantalla de inicio, sin nada propio de la consola.
 // Dibuja con un Lienzo y pide cosas a una Consola; así se puede ver también en una computadora.
 // Licencia GPL-3.0.
 #pragma once
@@ -128,6 +128,7 @@ public:
     // Paneles
     virtual void refrescaRapido() {} // brillo, volumen, Wi-Fi: se leen sin detener la pantalla
     virtual std::vector<Fila> panelRapido() = 0;
+    virtual void rapidoAbierto() {} // se abrió el panel rápido (con R o tocando la cápsula)
     virtual void abrirAjustes() {}                       // la burbuja del engrane, junto a la batería
     virtual std::vector<Fila> panelUsuarios() = 0;
     virtual std::string usuario() = 0;
@@ -174,6 +175,7 @@ public:
     void bloquear(bool suave = false);
     void desbloquear();
     bool bloqueada() const { return m_bloq; }
+    bool rAbreRapido() const { return m_lanza <= 0 && !m_bloq && !m_tec.abierto && !m_menu.abierto && !m_panel.abierto; } // R, aquí, abriría el panel rápido
     void preguntar(std::string titulo, std::vector<Fila> f);
     bool cerrarTodo();                         // true si había algo abierto
     void regresar();                           // no se abrió: de vuelta al menú

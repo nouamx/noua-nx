@@ -250,7 +250,7 @@ std::string buscar(const std::string& fuente, const Lugar& l, Version& v) {
     const std::string firma = j.contains("firma") && j["firma"].is_string() ? j["firma"].get<std::string>() : "";
     if (v.sha.rfind("sha256:", 0) == 0) v.sha = v.sha.substr(7);
     std::transform(v.sha.begin(), v.sha.end(), v.sha.begin(), [](unsigned char x) { return static_cast<char>(std::tolower(x)); });
-    if (v.nombre.empty() || v.nombre.size() > 40 || !segura(v.url) || !v.tam || v.tam > kMaximo) return "La versión publicada no trae el paquete de noua nx";
+    if (v.nombre.empty() || v.nombre.size() > 40 || !segura(v.url) || !v.tam || v.tam > kMaximo) return "La versión publicada no trae el paquete de nouaNX";
     if (v.sha.size() != 64) return "La versión publicada no trae su huella de seguridad";
     if (http(url)) { // sin https, quien la mandó lo prueba con la clave que vino en el paquete instalado
         std::string clave;
@@ -317,7 +317,7 @@ std::string bajar(const Version& v, const Lugar& l, std::atomic<int>& por) {
     bool ok = comun::zip::listar(f, as);
     for (const auto& a : as) {
         if (!ok) break;
-        if (!comun::ota::rutaPermitida(a.ruta)) continue; // carpetas, instrucciones, lo que no es de noua nx
+        if (!comun::ota::rutaPermitida(a.ruta)) continue; // carpetas, instrucciones, lo que no es de nouaNX
         const std::string d = nuevo + "/" + a.ruta;
         ec.clear();
         fs::create_directories(fs::path(d).parent_path(), ec);

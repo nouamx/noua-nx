@@ -1,5 +1,5 @@
 #pragma once
-// noua nx en otros idiomas. El texto se escribe en español en todo el código y se traduce en un solo lugar: al
+// nouaNX en otros idiomas. El texto se escribe en español en todo el código y se traduce en un solo lugar: al
 // dibujarlo y al medirlo (los lienzos llaman a ver()). Así la lógica, que compara nombres de paneles y opciones,
 // sigue en español, y nada que se muestre se queda sin pasar por aquí.
 //

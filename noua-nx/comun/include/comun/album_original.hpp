@@ -1,4 +1,4 @@
-// noua nx: abre el Álbum de Nintendo y no el homebrew.
+// nouaNX: abre el Álbum de Nintendo y no el homebrew.
 // Atmosphère cambia el Álbum por hbl en cada arranque según override_config.ini, aunque se le entregue el
 // código original. Mientras el Álbum está abierto se añade una regla que lo impide; al cerrarlo se quita.
 // Si la consola se apaga a la mitad, el servicio lo deshace al iniciar.

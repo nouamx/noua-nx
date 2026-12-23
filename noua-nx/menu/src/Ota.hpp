@@ -1,4 +1,4 @@
-// noua nx: busca una versión nueva, la baja y la deja lista. La instala el servicio al encender
+// nouaNX: busca una versión nueva, la baja y la deja lista. La instala el servicio al encender
 // (comun/ota_instalar.hpp). No usa nada propio de la consola: se prueba también en una computadora.
 #pragma once
 #include <atomic>
@@ -22,7 +22,7 @@ struct Lugar {
 std::string computadora(const std::string& red, const std::atomic<bool>* corta = nullptr);
 inline constexpr int kPuerto = 48211;
 inline constexpr const char* kClave = "/switch/noua-nx/clave-ota.txt"; // por http, el paquete va firmado con ella
-inline constexpr const char* kGitHub = "nouamx/noua-nx"; // de donde se actualiza quien no tiene clave: no reparte desde su computadora
+inline constexpr const char* kGitHub = "nouamx/nouaNX"; // de donde se actualiza quien no tiene clave: no reparte desde su computadora
 // La IP de una computadora, "usuario/repositorio" de GitHub, o una dirección completa. "" = no vale.
 std::string direccion(const std::string& fuente);
 bool masNueva(const std::string& una, const std::string& otra); // "v1.2.0" > "1.1.9"

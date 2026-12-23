@@ -1,4 +1,4 @@
-// noua nx: pone en su lugar una actualización ya descargada y revisada, y sabe deshacerla.
+// nouaNX: pone en su lugar una actualización ya descargada y revisada, y sabe deshacerla.
 // El menú deja los archivos en config/noua-nx/ota/nuevo y el estado "lista"; el servicio los cambia
 // al encender, cuando nadie los tiene abiertos. Los anteriores quedan en ota/respaldo hasta que el
 // menú nuevo arranca bien. Solo usa la biblioteca estándar, así se prueba en una computadora.
@@ -20,7 +20,7 @@ struct Estado {
     int intentos = 0;
 };
 
-// Solo se escriben archivos de noua nx.
+// Solo se escriben archivos de nouaNX.
 inline bool rutaPermitida(const std::string& r) {
     if (r.empty() || r.size() > 300 || r.back() == '/' || r.find("//") != std::string::npos) return false;
     for (unsigned char c : r) if (c < 32 || c == '\\' || c == ':') return false;

@@ -1,4 +1,4 @@
-// noua nx: quién es el menú de inicio. Atmosphère usa el de noua nx si su exefs.nsp está en la tarjeta;
+// nouaNX: quién es el menú de inicio. Atmosphère usa el de nouaNX si su exefs.nsp está en la tarjeta;
 // con otro nombre no lo ve y arranca el de Nintendo. Todo vale desde el siguiente reinicio.
 #pragma once
 #include <filesystem>

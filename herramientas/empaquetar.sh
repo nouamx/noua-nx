@@ -11,7 +11,7 @@ B="$C/switch/noua-nx"; mkdir -p "$B/shaders"
 cp build/recursos/shaders/*.dksh "$B/shaders/"
 cp -R recursos/fonts recursos/icons recursos/certs recursos/sonidos recursos/wallpapers recursos/idiomas "$B/"
 P=vidrio,seco,wiiu; if [ "$PUBLICA" = 1 ]; then rm -rf "$B/sonidos/wiiu"; P=vidrio,seco; fi
-cp "build/cross/aarch64/release/noua nx.nro" "$B/noua-nx.nro"
+cp "build/cross/aarch64/release/nouaNX.nro" "$B/noua-nx.nro"
 cp LICENSE THIRD_PARTY_NOTICES.md "$RAIZ/LEEME.txt" "$B/"
 K="$RAIZ/herramientas/clave-ota.txt"; [ -s "$K" ] || openssl rand -hex 32 > "$K" # con ella firma repartir.py; debe ser siempre la misma
 [ "$PUBLICA" = 1 ] || cp "$K" "$B/clave-ota.txt" # sin ella, la consola se actualiza desde GitHub

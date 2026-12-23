@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Crea los sonidos de noua nx, calculados desde cero: no usa ninguna grabación.
+"""Crea los sonidos de nouaNX, calculados desde cero: no usa ninguna grabación.
 uso: sonidos.py <carpeta> [vidrio|seco]
 Son golpes suaves de vidrio en re mayor pentatónica; abrir sube y cerrar baja."""
 import array, math, os, sys, wave
@@ -54,7 +54,7 @@ def crear(a):
         return [sala(x, .5), sala(x, .5, 23)]
     g('show_modal', panel(('D5', 'A5', 'E6'), .70, .08, 1), .54)
     g('hide_modal', panel(('E6', 'A5', 'D5'), .48, .05, .9), .48)
-    i, d = lienzo(1.5), lienzo(1.5) # la firma de noua nx: cuatro notas que se abren a los lados
+    i, d = lienzo(1.5), lienzo(1.5) # la firma de nouaNX: cuatro notas que se abren a los lados
     for k, (n, izq) in enumerate((('D5', .8), ('A5', .35), ('E6', .7), ('Fs6', .5))):
         t = k * .095; cae = .10 + .05 * k
         vidrio(i, t, N[n], izq * (.8 + .08 * k), cae); vidrio(d, t, N[n], (1.15 - izq) * (.8 + .08 * k), cae)

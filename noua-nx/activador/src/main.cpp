@@ -1,4 +1,4 @@
-// noua nx (.nro): vuelve a poner noua nx como menú de inicio. Al abrirlo lo activa; falta reiniciar para verlo.
+// nouaNX (.nro): vuelve a poner nouaNX como menú de inicio. Al abrirlo lo activa; falta reiniciar para verlo.
 // Las pantallas ya vienen dibujadas (activador/pantallas, hechas con vista/): RGBA de 1280x720 con zlib.
 #include <comun/activar.hpp>
 #include <switch.h>

@@ -1,4 +1,4 @@
-// noua nx: el arranque del menú. Derivado del de CardsNX / SwitchU (GPL-3.0).
+// nouaNX: el arranque del menú. Derivado del de CardsNX / SwitchU (GPL-3.0).
 #include <comun/diagnostic.hpp>
 #include <comun/file_log.hpp>
 #include <comun/recovery.hpp>
@@ -278,7 +278,7 @@ int main(int, char**) {
     std::srand(static_cast<unsigned>(std::time(nullptr)));
     char linea[140];
     const u32 fw = hosversionGet();
-    std::snprintf(linea, sizeof linea, "noua nx %s HOS=%u.%u.%u heap=%zu MiB", comun::kVersion, (fw >> 16) & 255, (fw >> 8) & 255, fw & 255, g_nouaHeap >> 20);
+    std::snprintf(linea, sizeof linea, "nouaNX %s HOS=%u.%u.%u heap=%zu MiB", comun::kVersion, (fw >> 16) & 255, (fw >> 8) & 255, fw & 255, g_nouaHeap >> 20);
     diag::log(diag::Level::Info, "BOOT", linea);
     DebugLog::log("[menu] %s", linea);
 

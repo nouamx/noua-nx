@@ -1,4 +1,4 @@
-// noua nx: cristal esmerilado con refracción en el borde, brillo y sombra.
+// nouaNX: cristal esmerilado con refracción en el borde, brillo y sombra.
 // tex: lo de atrás, ya desenfocado; nitida: lo mismo sin desenfocar (para la lente del borde).
 #version 460
 

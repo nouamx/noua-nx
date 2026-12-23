@@ -1,4 +1,4 @@
-// noua nx: une la pantalla (Ui) con el Switch.
+// nouaNX: une la pantalla (Ui) con el Switch.
 #pragma once
 #include "Luz.hpp"
 #include "Ui.hpp"
@@ -90,6 +90,7 @@ private:
     void finOpciones(const Elem& e) override;
     void refrescaRapido() override;
     std::vector<Fila> panelRapido() override;
+    void rapidoAbierto() override;
     void abrirAjustes() override { ajustes(); }
     std::vector<Fila> panelUsuarios() override;
     std::string usuario() override { return m_aj.usuario; }
@@ -269,6 +270,8 @@ private:
     std::uint64_t m_quieta = 0;  // desde cuándo (tick) nadie toca nada en la pantalla de bloqueo
     bool m_sinAutoSuspender = false; // la de la consola, apagada mientras se ve el bloqueo (ahí manda el tiempo de bloqueo)
     int m_repiteB = -1;
+    std::uint64_t m_despertoEn = 0; // al despertar: el botón que la despertó no la vuelve a dormir
+    bool m_tocaDiaria = false; // se desbloqueó (o, sin bloqueo, se abrió o despertó): toca la búsqueda del día si no se hizo hoy
     bool m_rMantiene = false; float m_rLleva = 0; // R mantenido: Ajustes
     bool m_toque = false;
     std::function<void()> m_alCerrar;
@@ -297,7 +300,7 @@ private:
         m_ui.abrirPanel("Panel rápido", std::move(r), false);
         m_ui.elegirFila(i);
     }
-    bool m_otaAcerca = false; // la búsqueda al entrar a Acerca: no cuenta como intento del día
+    bool m_otaAcerca = false; // la búsqueda al abrir el panel rápido: no cuenta como intento del día
     float m_otaOtraVez = 0;                    // la búsqueda del día falló: cuándo intentarlo de nuevo
     std::atomic<int> m_dia{0};                 // hoy, aaaammdd
     noua::Luz m_luz;                           // la del botón HOME: avisa de las actualizaciones

@@ -1,4 +1,4 @@
-// noua nx: una gota de cristal transparente. En medio aumenta lo que tiene debajo; en la orilla lo dobla hacia adentro
+// nouaNX: una gota de cristal transparente. En medio aumenta lo que tiene debajo; en la orilla lo dobla hacia adentro
 // y separa los colores.
 // tex: un pedazo de la pantalla (region) tal como se ve, sin desenfocar.
 #version 460

@@ -38,7 +38,7 @@
 namespace bib {
 namespace {
 
-constexpr const char* kPropio = "sdmc:/switch/noua-nx/noua-nx.nro"; // el que reactiva noua nx: aquí no hace falta
+constexpr const char* kPropio = "sdmc:/switch/noua-nx/noua-nx.nro"; // el que reactiva nouaNX: aquí no hace falta
 constexpr const char* kCacheDir = "sdmc:/config/noua-nx/imagenes";
 constexpr const char* kSteamGridDb = "https://www.steamgriddb.com/api/v2";
 
@@ -76,7 +76,7 @@ long get(const std::string& url, std::string& out, const std::vector<std::string
     curl_easy_setopt(c, CURLOPT_NOSIGNAL, 1L);
     curl_easy_setopt(c, CURLOPT_CONNECTTIMEOUT, 10L);
     curl_easy_setopt(c, CURLOPT_TIMEOUT, 30L);
-    curl_easy_setopt(c, CURLOPT_NOPROGRESS, 0L); // noua nx: al cerrarse, una descarga no hace esperar al juego
+    curl_easy_setopt(c, CURLOPT_NOPROGRESS, 0L); // nouaNX: al cerrarse, una descarga no hace esperar al juego
     curl_easy_setopt(c, CURLOPT_XFERINFOFUNCTION, +[](void*, curl_off_t, curl_off_t, curl_off_t, curl_off_t) -> int { return g_cutDownloads ? 1 : 0; });
     curl_easy_setopt(c, CURLOPT_ACCEPT_ENCODING, "");
     curl_easy_setopt(c, CURLOPT_HTTPHEADER, list);

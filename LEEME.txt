@@ -1,5 +1,24 @@
-noua nx 1.8.54
+nouaNX 1.8.60
 Pantalla de inicio propia para Nintendo Switch (hecha para sistema 23.0.1 y Atmosphere 1.12.1).
+
+NOVEDADES DE 1.8.60
+- El nombre oficial ahora es nouaNX: así aparece en el menú, en Ajustes, en los avisos y en el menú homebrew.
+- Las carpetas de la tarjeta SD no cambian (switch/noua-nx y config/noua-nx): no hay que mover nada.
+
+NOVEDADES DE 1.8.59
+- Con el panel rápido abierto, R lo cierra (antes se volvía a abrir al soltarla).
+
+NOVEDADES DE 1.8.58
+- Mantén R: Ajustes se abre directo desde su burbuja, sin mostrar antes el panel rápido. Un toque de R abre el panel rápido (al soltarla).
+
+NOVEDADES DE 1.8.57
+- nouaNX busca actualización cada vez que abres el panel rápido; si hay una versión nueva, aparece en sus notificaciones y con A vas a descargarla.
+- La búsqueda diaria ya no es a las 00:00: ahora es en el primer desbloqueo del día (sin pantalla de bloqueo, la primera vez que abres o despiertas la consola ese día).
+- Acerca de la consola ya no busca por su cuenta; ahí sigue "Buscar actualización" para hacerlo a mano.
+
+NOVEDADES DE 1.8.56
+- Al desbloquear y abrir enseguida el panel rápido, la burbuja de Ajustes ya no se encima sobre el panel.
+- Al encender la pantalla para desbloquear, a veces se volvía a apagar sola: ya no. Si estaba bloqueada antes de dormirse, contaba el tiempo dormida como si nadie la tocara; y el mismo botón que la despierta ya no la vuelve a dormir. Esta actualización cambia el servicio: pide dos reinicios.
 
 NOVEDADES DE 1.8.54
 - Ajustes vuelve a poderse agregar al panel rápido, como acceso o como botón.
@@ -44,7 +63,7 @@ NOVEDADES DE 1.8.46
 - En Ajustes, las dos vistas del inicio se llaman "Tarjetas horizontales" y "Tarjetas verticales".
 
 NOVEDADES DE 1.8.45
-- Si un juego u homebrew en pausa sigue trabajando y traba el menú, noua nx lo avisa y dice cómo cerrarlo (X).
+- Si un juego u homebrew en pausa sigue trabajando y traba el menú, nouaNX lo avisa y dice cómo cerrarlo (X).
   noua_nx/registro/lentos.txt anota también qué había en pausa.
 
 NOVEDADES DE 1.8.44
@@ -84,7 +103,7 @@ NOVEDADES DE 1.8.37
   cuando lo eliges, para leerlo completo; la barra y lo demás conservan su tamaño.
 
 NOVEDADES DE 1.8.36
-- Idiomas: español, inglés y portugués. noua nx toma el de la consola (si es otro, inglés).
+- Idiomas: español, inglés y portugués. nouaNX toma el de la consola (si es otro, inglés).
 - Carpeta noua_nx en la raíz de la microSD con todo lo que pones tú: sonidos, musica, wallpapers, imagenes (y dentro
   miniaturas, portadas y fondos) y registro. Lo que tenías en sdmc:/sonidos, sdmc:/wallpapers y
   config/noua-nx/mis-imagenes se muda solo. Adentro hay un LEEME.txt que explica cada carpeta.
@@ -122,7 +141,7 @@ NOVEDADES DE 1.8.30
 - Mientras baja una actualización, la cápsula de la batería respira en azul al mismo ritmo que la luz del botón HOME.
 
 NOVEDADES DE 1.8.29
-- Cada vez que entras a Acerca de la consola, noua nx busca actualización por su cuenta. El resultado aparece bajo
+- Cada vez que entras a Acerca de la consola, nouaNX busca actualización por su cuenta. El resultado aparece bajo
   "Actualizaciones": Buscando…, Tienes la versión más reciente, Hay una versión nueva, o lo que haya fallado.
 
 NOVEDADES DE 1.8.28
@@ -132,7 +151,7 @@ NOVEDADES DE 1.8.28
 
 NOVEDADES DE 1.8.27
 - Ajustes reagrupado:
-  noua nx: Apariencia (tema, animaciones, luz de HOME, pantalla de inicio y pantalla de bloqueo), Panel rápido,
+  nouaNX: Apariencia (tema, animaciones, luz de HOME, pantalla de inicio y pantalla de bloqueo), Panel rápido,
            Juegos y homebrew (orden, carátulas y botón −).
   Consola: Internet y Bluetooth, Pantalla y sonido, Controles, Energía.
   General: Usuarios y Acerca de la consola (que ahora también trae Actualizaciones y Fecha y hora).
@@ -152,7 +171,7 @@ NOVEDADES DE 1.8.25
 NOVEDADES DE 1.8.24
 - La luz del botón HOME solo se ve en el inicio y en el bloqueo; se apaga al abrir un juego o un homebrew y al dormir.
 - La luz del botón HOME se puede activar o desactivar en Ajustes > Apariencia > Luz del botón HOME.
-- noua nx busca actualizaciones solo una vez al día: a las 00:00 si está abierto, o la primera vez que lo abres ese
+- nouaNX busca actualizaciones solo una vez al día: a las 00:00 si está abierto, o la primera vez que lo abres ese
   día. Si no hay internet, lo intenta otra vez cada 10 minutos, hasta 3 veces;
   después solo se busca a mano hasta el día siguiente.
 
@@ -165,14 +184,14 @@ NOVEDADES DE 1.8.21 Y 1.8.20
   y la luz del botón HOME respira hasta que la instalas.
 
 NOVEDADES DE 1.8.19
-- El fondo de noua nx ya se puede elegir: en la 1.8.18 decía que no se podía abrir la imagen.
+- El fondo de nouaNX ya se puede elegir: en la 1.8.18 decía que no se podía abrir la imagen.
 
 NOVEDADES DE 1.8.18
-- Trae un fondo de pantalla de noua nx. Se copia a la carpeta wallpapers de la tarjeta, y la primera vez que arranca noua nx es el fondo
+- Trae un fondo de pantalla de nouaNX. Se copia a la carpeta wallpapers de la tarjeta, y la primera vez que arranca nouaNX es el fondo
   del inicio y de la pantalla de bloqueo. Puedes cambiarlo cuando quieras en Ajustes > Pantalla de inicio.
 
 NOVEDADES DE 1.8.17
-- Si no tienes clave para actualizar desde tu computadora, las actualizaciones se buscan en GitHub (nouamx/noua-nx).
+- Si no tienes clave para actualizar desde tu computadora, las actualizaciones se buscan en GitHub (nouamx/nouaNX).
 - El paquete de sonidos Wii U ya no viene incluido, porque es de Nintendo. Si ya lo tienes, sigue apareciendo.
 
 NOVEDADES DE 1.8.16
@@ -188,7 +207,7 @@ NOVEDADES DE 1.8.14
 - Las cápsulas de usuarios y del panel rápido se estiran hasta ser la tarjeta, sin saltos, y al cerrar vuelven a ser la cápsula.
 
 NOVEDADES DE 1.8.13
-- El tiempo de cada juego es el total que guarda la consola, también lo jugado antes de instalar noua nx.
+- El tiempo de cada juego es el total que guarda la consola, también lo jugado antes de instalar nouaNX.
 - En Juegos, lo último que abres queda al frente, sea juego o homebrew.
 
 NOVEDADES DE 1.8.12
@@ -201,14 +220,14 @@ NOVEDADES DE 1.8.10
 - Los sonidos del paquete Vidrio ya no llevan el arrastre de fondo: quedan solo los tonos.
 
 NOVEDADES DE 1.8.9
-- Las siguientes actualizaciones se instalan sin reiniciar la consola: solo se cierra y se vuelve a abrir noua nx. Si una cambia también el servicio interno, se avisa y se instala al reiniciar.
+- Las siguientes actualizaciones se instalan sin reiniciar la consola: solo se cierra y se vuelve a abrir nouaNX. Si una cambia también el servicio interno, se avisa y se instala al reiniciar.
 
 NOVEDADES DE 1.8.8
 - Tres paquetes de sonido: Vidrio, Seco y Wii U. En Ajustes > Brillo y sonido > Elegir sonidos se usa uno completo o se combina uno para cada acción.
 - Paquetes propios: crea una carpeta con su nombre dentro de "sonidos", en la raíz de la microSD, con archivos WAV: moverse, pestana, elegir, confirmar, abrir, cerrar, juego, encender y apagar. Si falta alguno, suena el del paquete Seco.
 
 NOVEDADES DE 1.8.7
-- Sonidos propios de noua nx, en lugar de los de Wii U que traía.
+- Sonidos propios de nouaNX, en lugar de los de Wii U que traía.
 - La pantalla de bloqueo solo se abre con el botón A: ni los demás botones ni la pantalla táctil la quitan.
 
 NOVEDADES DE 1.8.6
@@ -226,10 +245,10 @@ NOVEDADES DE 1.8.4
 - En Juegos y Sistema, el botón - abre lo que elijas en Ajustes > Pantalla de inicio > Botón -.
 
 NOVEDADES DE 1.8.3
-- Ajustes reorganizado por grupos: noua nx, Consola y General.
+- Ajustes reorganizado por grupos: nouaNX, Consola y General.
 - El orden de Homebrew es independiente del de los juegos.
 - El botón - siempre abre tu menú de homebrew (hbmenu.nro).
-- Acerca de la consola: dirección IP, número de serie y Desactivar noua nx.
+- Acerca de la consola: dirección IP, número de serie y Desactivar nouaNX.
 - Los paneles muestran su contenido poco a poco, como la información de un juego.
 - El Wi-Fi varía según la señal y la batería pasa a la esquina del panel rápido.
 - Pantalla de bloqueo: botón Desbloquear, cápsulas que se transforman y fondo sin botones.
@@ -285,8 +304,8 @@ NOVEDADES DE 1.7.0
 - Se apagan en Ajustes > Apariencia.
 
 NOVEDADES DE 1.6.0
-- Ajustes > Acerca de la consola > Desactivar noua nx: la consola se reinicia con el menú de Nintendo.
-  Para volver, abre noua nx desde el menú homebrew (en el Álbum) y reinicia.
+- Ajustes > Acerca de la consola > Desactivar nouaNX: la consola se reinicia con el menú de Nintendo.
+  Para volver, abre nouaNX desde el menú homebrew (en el Álbum) y reinicia.
   Ojo: el menú de Nintendo sí se conecta a sus servidores. Antes de desactivarlo, pon el modo avión.
 - Icono nuevo.
 
@@ -339,7 +358,7 @@ INSTALAR
 2. Guarda una copia de la carpeta atmosphere/contents/0100000000001000, por si quieres volver a lo de antes.
 3. Copia las carpetas "atmosphere" y "switch" de este zip a la raíz de la tarjeta y acepta reemplazar.
 4. Enciende la consola.
-Si venías de CardsNX, la primera vez noua nx trae tus nombres, carátulas elegidas, fijados y clave de SteamGridDB.
+Si venías de CardsNX, la primera vez nouaNX trae tus nombres, carátulas elegidas, fijados y clave de SteamGridDB.
 Cuando veas que todo está bien, puedes borrar switch/CardsNX y config/CardsNX: ya no se usan.
 No entres a la eShop ni a otros servicios de Nintendo con una consola modificada: pueden bloquearla.
 
@@ -359,4 +378,4 @@ L usuarios · R panel rápido · ZL y ZR cambian de pestaña · X cerrar · Y ve
 
 LICENCIA
 GPL-3.0. Deriva de CardsNX, HomeNX y SwitchU (ver LICENSE y THIRD_PARTY_NOTICES.md).
-Sugerencias y errores: https://github.com/nouamx/noua-nx/issues
+Sugerencias y errores: https://github.com/nouamx/nouaNX/issues

@@ -1,12 +1,12 @@
 #pragma once
-// noua nx: todo lo que cada quien pone a mano va en una sola carpeta de la microSD, sdmc:/noua_nx.
+// nouaNX: todo lo que cada quien pone a mano va en una sola carpeta de la microSD, sdmc:/noua_nx.
 //   sonidos/     paquetes de sonidos del menú (una carpeta por paquete)
 //   musica/      música de fondo del inicio (.mp3, .ogg, .wav o .flac)
 //   wallpapers/  fondos de pantalla
 //   imagenes/    imágenes sueltas para elegir desde las opciones de un juego
 //     miniaturas/ portadas/ fondos/   la de cada juego, con su nombre o su ID (por ejemplo "Mario Kart 8 Deluxe.png"
 //                                     o "0100152000022000.jpg"); un homebrew, con el nombre de su .nro
-//   registro/    lo que noua nx anota para encontrar errores
+//   registro/    lo que nouaNX anota para encontrar errores
 // Lo interno (ajustes, caché, actualizaciones) sigue en config/noua-nx y switch/noua-nx.
 // Antes de la 1.8.36 estaban en sdmc:/sonidos, sdmc:/wallpapers y config/noua-nx/mis-imagenes: se mudan solas.
 #include <cctype>
@@ -67,13 +67,13 @@ inline void preparar() {
         std::filesystem::create_directories(c, ec);
 }
 
-// Una guía en la carpeta, en el idioma de noua nx ("es", "en" o "pt"); se escribe si no está.
+// Una guía en la carpeta, en el idioma de nouaNX ("es", "en" o "pt"); se escribe si no está.
 inline void guia(const std::string& idioma) {
     const std::string r = std::string(kRaiz) + "/LEEME.txt";
     std::error_code ec;
     if (std::filesystem::exists(r, ec)) return;
     const char* t = idioma == "en" ?
-        "noua nx: everything you add yourself goes in this folder.\n\n"
+        "nouaNX: everything you add yourself goes in this folder.\n\n"
         "sonidos/     menu sound packs (one folder per pack, with .wav files)\n"
         "musica/      background music for the home screen (.mp3, .ogg, .flac or .wav)\n"
         "wallpapers/  wallpapers (.jpg or .png)\n"
@@ -82,9 +82,9 @@ inline void guia(const std::string& idioma) {
         "             each game's thumbnail, cover and background, named like the game or with its ID,\n"
         "             for example \"Mario Kart 8 Deluxe.png\" or \"0100152000022000.jpg\".\n"
         "             A homebrew: with the name of its .nro. These win over the downloaded ones.\n"
-        "registro/    what noua nx writes down to find problems\n"
+        "registro/    what nouaNX writes down to find problems\n"
       : idioma == "pt" ?
-        "noua nx: tudo o que você adiciona vai nesta pasta.\n\n"
+        "nouaNX: tudo o que você adiciona vai nesta pasta.\n\n"
         "sonidos/     pacotes de sons do menu (uma pasta por pacote, com arquivos .wav)\n"
         "musica/      música de fundo da tela inicial (.mp3, .ogg, .flac ou .wav)\n"
         "wallpapers/  papéis de parede (.jpg ou .png)\n"
@@ -93,9 +93,9 @@ inline void guia(const std::string& idioma) {
         "             a miniatura, a capa e o fundo de cada jogo, com o nome do jogo ou o seu ID,\n"
         "             por exemplo \"Mario Kart 8 Deluxe.png\" ou \"0100152000022000.jpg\".\n"
         "             Um homebrew: com o nome do seu .nro. Estas têm prioridade sobre as baixadas.\n"
-        "registro/    o que o noua nx anota para encontrar problemas\n"
+        "registro/    o que o nouaNX anota para encontrar problemas\n"
       :
-        "noua nx: todo lo que pones tú va en esta carpeta.\n\n"
+        "nouaNX: todo lo que pones tú va en esta carpeta.\n\n"
         "sonidos/     paquetes de sonidos del menú (una carpeta por paquete, con archivos .wav)\n"
         "musica/      música de fondo de la pantalla de inicio (.mp3, .ogg, .flac o .wav)\n"
         "wallpapers/  fondos de pantalla (.jpg o .png)\n"
@@ -104,7 +104,7 @@ inline void guia(const std::string& idioma) {
         "             la miniatura, la portada y el fondo de cada juego, con el nombre del juego o su ID,\n"
         "             por ejemplo \"Mario Kart 8 Deluxe.png\" o \"0100152000022000.jpg\".\n"
         "             Un homebrew: con el nombre de su .nro. Estas van antes que las descargadas.\n"
-        "registro/    lo que noua nx anota para encontrar errores\n";
+        "registro/    lo que nouaNX anota para encontrar errores\n";
     std::ofstream(r, std::ios::binary) << t;
 }
 

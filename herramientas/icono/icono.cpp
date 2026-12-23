@@ -1,4 +1,4 @@
-// Dibuja el icono de noua nx: el logo sobre un cristal esmerilado claro.
+// Dibuja el icono de nouaNX: el logo sobre un cristal esmerilado claro.
 // clang++ -std=c++17 -w icono.cpp -framework OpenGL -framework ImageIO -framework CoreGraphics -framework CoreFoundation -o icono && ./icono logo.png salida.png [lado]
 #define GL_SILENCE_DEPRECATION
 #include <OpenGL/OpenGL.h>

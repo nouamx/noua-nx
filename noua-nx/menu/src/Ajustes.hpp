@@ -1,4 +1,4 @@
-// noua nx: lo que se guarda en config/noua-nx/ajustes.json.
+// nouaNX: lo que se guarda en config/noua-nx/ajustes.json.
 #pragma once
 #include <cstdint>
 #include <map>
@@ -21,7 +21,7 @@ struct Ajustes {
     bool luzHome = true;                           // la luz del botón HOME avisa de las actualizaciones
     int ultimaBusqueda = 0;                        // el día (aaaammdd) en que se buscó la última actualización
     int fallosBusqueda = 0;                        // búsquedas automáticas fallidas ese día (a las 3 se deja)
-    bool fondoNoua = false;                        // el wallpaper de noua nx ya se copió a la carpeta wallpapers
+    bool fondoNoua = false;                        // el wallpaper de nouaNX ya se copió a la carpeta wallpapers
     std::string foto;                              // de dónde salió; lista para usarse está en kFondo
     bool bloqueo = true, movimiento = true, reloj24 = true, ampm = true, sonidos = true;
     bool verTiempo = true;                       // el tiempo jugado de cada juego

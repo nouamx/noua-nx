@@ -1,4 +1,4 @@
-// noua nx: los sonidos del menú.
+// nouaNX: los sonidos del menú.
 #pragma once
 #include <cstdint>
 #include <future>

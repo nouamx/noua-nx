@@ -1,5 +1,5 @@
 #!/bin/bash
-# Compila noua nx: cargador, servicio y menú.   uso: compilar.sh [cargador activador servicio menu]
+# Compila nouaNX: cargador, servicio y menú.   uso: compilar.sh [cargador activador servicio menu]
 set -eo pipefail
 . "$(dirname "$0")/entorno.sh"; sincronizar; cd "$OBRA"
 C="$(ls -d $XMAKE_GLOBALDIR/.xmake/packages/c/cmake/*/*/bin/cmake 2>/dev/null | head -1 || true)"; [ -z "$C" ] || export PATH="$(dirname "$C"):$PATH"

@@ -1,4 +1,4 @@
-// noua nx: estado, animaciones y dibujo de la pantalla de inicio (ver Ui.hpp).
+// nouaNX: estado, animaciones y dibujo de la pantalla de inicio (ver Ui.hpp).
 #include "Ui.hpp"
 #include "Idioma.hpp"
 
@@ -766,7 +766,7 @@ void Ui::boton(Boton b) {
     if (m_tec.abierto) return tecladoBoton(b);
     if (m_menu.abierto) return panelBoton(m_menu, b);
     if (m_panel.abierto) return panelBoton(m_panel, b);
-    if (b == Boton::Rr) { con.refrescaRapido(); return abrirPanel("Panel rápido", con.panelRapido(), false); }
+    if (b == Boton::Rr) { con.refrescaRapido(); con.rapidoAbierto(); return abrirPanel("Panel rápido", con.panelRapido(), false); }
     if (b == Boton::L) return abrirPanel("Usuarios", con.panelUsuarios(), true);
     if (m_det) return opciones(b);
     const Elem* e = actual();
@@ -2135,6 +2135,8 @@ void Ui::dibujar(Lienzo& l) {
         dibujaAbajo(l);
     }
     entibiar(l);
+    const bool atras = !m_bloq && panelVisible(); // recién desbloqueada con un panel ya abierto: lo que queda del bloqueo va detrás
+    if (atras) dibujaBloqueo(l);
     dibujaPanel(l);
     dibujaTeclado(l);
     dibujaMenu(l);
@@ -2158,7 +2160,7 @@ void Ui::dibujar(Lienzo& l) {
         }
         if (m_lanza >= .9f) l.caja({0, 0, W, H}, {0, 0, 0, 1}, 0); // ya llena la pantalla
     }
-    dibujaBloqueo(l);
+    if (!atras) dibujaBloqueo(l);
     if (brilloSim < 100) l.caja({0, 0, W, H}, {0, 0, 0, (100 - brilloSim) / 100.f * .65f}, 0);
 }
 

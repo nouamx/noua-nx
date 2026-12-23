@@ -1,12 +1,12 @@
 # Avisos de terceros
 
-noua nx se distribuye con la licencia GNU General Public License v3.0 ([LICENSE](LICENSE)). Está hecho a partir del
+nouaNX se distribuye con la licencia GNU General Public License v3.0 ([LICENSE](LICENSE)). Está hecho a partir del
 trabajo de otras personas, cada uno con su propia licencia. Los avisos de copyright de los archivos fuente se
 conservan como estaban.
 
 ## De dónde viene
 
-- **CardsNX** y **HomeNX**, de ad3333m, <https://github.com/ad3333m/CardsNX>, GPL-3.0. noua nx empezó como una
+- **CardsNX** y **HomeNX**, de ad3333m, <https://github.com/ad3333m/CardsNX>, GPL-3.0. nouaNX empezó como una
   versión modificada de CardsNX en 2026. El motor de interfaz (`motor/`, nxui), el servicio que
   sustituye al menú HOME (`servicio/`) y partes de `comun/` vienen de ahí, muy cambiados. Varios íconos de
   `recursos/icons` (gear, pad, photo, store, wifi) también son de CardsNX.
@@ -41,8 +41,8 @@ de cada licencia viene con su código.
 
 ## Sonidos
 
-`recursos/sonidos/vidrio` y `recursos/sonidos/seco` son de noua nx: los genera `herramientas/sonidos.py`, sin
-grabaciones. noua nx también admite un paquete `wiiu` que no viene incluido, porque esos sonidos son de Nintendo.
+`recursos/sonidos/vidrio` y `recursos/sonidos/seco` son de nouaNX: los genera `herramientas/sonidos.py`, sin
+grabaciones. nouaNX también admite un paquete `wiiu` que no viene incluido, porque esos sonidos son de Nintendo.
 
 ## Se descarga mientras se usa (no viene incluido)
 
