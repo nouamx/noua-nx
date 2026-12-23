@@ -2115,6 +2115,12 @@ static bool handleMenuCommand() {
         return true;
     }
 
+    case smi::SystemMessage::ApplyIdlePolicy: {
+        const Result rc = appletLoadAndApplyIdlePolicySettings();
+        comun::FileLog::log("[smi] apply idle policy rc=0x%X", rc);
+        return true;
+    }
+
     case smi::SystemMessage::LockFramePresented:
         g_lockAskedAt = 0;
         break;

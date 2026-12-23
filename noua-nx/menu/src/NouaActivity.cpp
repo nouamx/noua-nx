@@ -1353,6 +1353,7 @@ std::vector<Fila> NouaActivity::panelRapido() {
         d.pulsa = [this, n = d.nombre] { m_actRapido = n; ajActualizar(); };
         d.azul = camino();
         d.progreso = [this] { return m_ota == Ota::Lista ? 1.f : m_ota == Ota::Bajando ? std::clamp(m_otaPor.load(), 0, 99) / 100.f : -1.f; };
+        d.llena = true;
         av.push_back(std::move(d));
     }
     if (!av.empty()) {
@@ -2117,7 +2118,7 @@ void NouaActivity::abrirMusica(std::function<void()> atras) {
     std::vector<Fila> r;
     Fila h;
     h.clase = Fila::Dato;
-    h.cabeza = true;
+    h.cabeza = h.arriba = true; // la canción, su barra y los botones quedan arriba: la lista se desliza abajo
     if (!ruta.empty()) {
         h.nombre = m_audio.titulo(ruta);
         h.sub = m_audio.artista(ruta);
@@ -2136,7 +2137,7 @@ void NouaActivity::abrirMusica(std::function<void()> atras) {
         Fila b;
         b.nombre = n;
         b.icono = ic;
-        b.queda = true;
+        b.queda = b.arriba = true;
         b.pulsa = [this, f = std::move(f), enciende] { if (!enciende()) f(); abrirMusica(); };
         r.push_back(std::move(b));
     };
@@ -2150,6 +2151,7 @@ void NouaActivity::abrirMusica(std::function<void()> atras) {
         g.clase = Fila::Dato;
         g.grupo = true;
         g.nombre = "Canciones";
+        g.arriba = true;
         r.push_back(std::move(g));
     }
     for (size_t i = 0; i < c.size(); ++i) {
@@ -2348,7 +2350,7 @@ void NouaActivity::ajEnergia() {
     static const char* const plan[] = {"1 min", "3 min", "5 min", "10 min", "30 min", "Nunca"};
     Filas f;
     f.valor("Suspender sola", [this] { return std::string(plan[std::clamp(m_cs.handheldSleep, 0, 5)]); },
-            [this](int d) { m_cs.handheldSleep = gira(m_cs.handheldSleep, d, 0, 5); bib::writeConsoleSettings(m_cs); });
+            [this](int d) { m_cs.handheldSleep = gira(m_cs.handheldSleep, d, 0, 5); bib::writeConsoleSettings(m_cs); ordenes::applyIdlePolicy(); });
     f.accion("Suspender", [this] { m_lanzador.enterSleep(); }).separa = true;
     f.accion("Reiniciar", [this] { reiniciar(); });
     f.accion("Apagar", [this] { apagar(); }).roja = true;
@@ -2488,6 +2490,7 @@ void NouaActivity::ajActualizar() {
             d.clase = Fila::Dato;
             d.nombre = "Descargando";
             d.progreso = [this] { return std::clamp(m_otaPor.load(), 0, 99) / 100.f; };
+            d.llena = true;
             f.r.push_back(std::move(d));
             f.accion("Detener", [this] { m_otaCorta = true; }).queda = true;
             f.r.back().roja = true;
@@ -2641,22 +2644,30 @@ void NouaActivity::entradas(float dt) {
     if (in.touchUp()) m_ui.dedoSube();
 }
 
-// En la pantalla de bloqueo manda su propio tiempo; en las demás, el de "Suspender sola" de la consola
+// Mientras se ve nouaNX, ella lleva los tiempos: fuera del bloqueo, el de "Suspender sola" de la consola, que al cumplirse
+// bloquea (con la pantalla encendida); en el bloqueo, el tiempo de bloqueo, que suspende. Con un juego delante manda la consola.
 void NouaActivity::tiempoDeBloqueo() {
-    const bool bl = m_ui.bloqueada() && app().renderEnabled() && !bib::g_minimo;
-    if (bl != m_sinAutoSuspender) {
-        m_sinAutoSuspender = bl;
+    const bool ve = app().renderEnabled() && !bib::g_minimo && !m_dormida, bl = m_ui.bloqueada();
+    if (ve != m_sinAutoSuspender) {
+        m_sinAutoSuspender = ve;
         m_quieta = 0;
-        const Result rc = appletSetAutoSleepDisabled(bl);
-        DebugLog::log("[bloqueo] suspensión de la consola %s rc=0x%X", bl ? "apagada" : "de vuelta", rc);
+        const Result rc = appletSetAutoSleepDisabled(ve);
+        DebugLog::log("[bloqueo] suspensión de la consola %s rc=0x%X", ve ? "apagada" : "de vuelta", rc);
     }
+    if (bl != m_quietaBloq) { m_quietaBloq = bl; m_quieta = 0; } // al bloquear empieza a contar el tiempo de bloqueo
     const std::uint64_t ya = armGetSystemTick();
-    if (!bl || !m_quieta || app().input().hasUserActivity() || app().input().anyHeld()) { m_quieta = ya; return; }
-    const float lim = kTiempoBloqueo[std::clamp(m_aj.tiempoBloqueo, 0, 6)].s;
+    if (!ve || !m_quieta || app().input().hasUserActivity() || app().input().anyHeld()) { m_quieta = ya; return; }
+    static constexpr float kPlan[6] = {60, 180, 300, 600, 1800, 0}; // los de la consola; 0: nunca
+    const float lim = bl ? kTiempoBloqueo[std::clamp(m_aj.tiempoBloqueo, 0, 6)].s : kPlan[std::clamp(m_cs.handheldSleep, 0, 5)];
     if (lim <= 0 || armTicksToNs(ya - m_quieta) < static_cast<std::uint64_t>(lim * 1e9)) return;
     m_quieta = ya;
-    DebugLog::log("[bloqueo] %.0f s sin tocarla: a suspender", lim);
-    m_lanzador.enterSleep();
+    if (bl || !m_aj.bloqueo) { // sin pantalla de bloqueo, "Suspender sola" suspende como siempre
+        DebugLog::log("[bloqueo] %.0f s sin tocarla: a suspender", lim);
+        m_lanzador.enterSleep();
+        return;
+    }
+    DebugLog::log("[bloqueo] %.0f s sin tocarla: a la pantalla de bloqueo", lim);
+    m_ui.bloquear(true);
 }
 
 void NouaActivity::onUpdate(float dt) {

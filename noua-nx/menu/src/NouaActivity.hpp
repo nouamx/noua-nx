@@ -269,8 +269,9 @@ private:
     bool m_corre = false, m_arranque = false, m_despierta = false, m_marcado = false, m_audioOn = false;
     float m_t = 0, m_repite = 0, m_borra = 0;
     float m_lentoDesde = 0; int m_lentoN = 0; bool m_avisoLento = false; // cuadros lentos con algo en pausa: ¿lo traba?
-    std::uint64_t m_quieta = 0;  // desde cuándo (tick) nadie toca nada en la pantalla de bloqueo
-    bool m_sinAutoSuspender = false; // la de la consola, apagada mientras se ve el bloqueo (ahí manda el tiempo de bloqueo)
+    std::uint64_t m_quieta = 0;  // desde cuándo (tick) nadie toca nada mientras se ve nouaNX
+    bool m_sinAutoSuspender = false; // la de la consola, apagada mientras se ve nouaNX (los tiempos los lleva ella)
+    bool m_quietaBloq = false;   // si m_quieta cuenta en el bloqueo o fuera de él
     int m_repiteB = -1;
     std::uint64_t m_despertoEn = 0; // al despertar: el botón que la despertó no la vuelve a dormir
     bool m_tocaDiaria = false; // se desbloqueó (o, sin bloqueo, se abrió o despertó): toca la búsqueda del día si no se hizo hoy

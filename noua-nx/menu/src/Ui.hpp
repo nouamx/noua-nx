@@ -86,12 +86,14 @@ struct Fila { // una opción de un panel
     const char* icono = nullptr;          // un botón cuadrado; los que van seguidos comparten renglón
     std::function<C(float)> pinta;        // Barra ancha: su color de 0 a 1
     std::function<void(float)> pon;       // y al tocarla
+    bool llena = false;                   // con progreso: se llena la cápsula entera, no una barra fina
     bool roja = false;                    // cierra, borra o apaga: en vidrio rojo
     bool agarra = false;                  // Valor: A hace pulsa (tomarla para moverla) y ← → la cambian
     std::function<bool()> azul;           // el camino a una actualización: en azul, como la cápsula
     std::function<float()> progreso;      // una barra fina abajo, de 0 a 1 (1: lista); < 0, nada
     bool cabeza = false;                  // la primera, en lugar del título: nombre grande, sub abajo y su progreso ("1:24 / 3:41")
     bool fija = false;                    // las últimas: quedan abajo del panel, sin recorrerse con lo demás
+    bool arriba = false;                  // las primeras: quedan arriba del panel, y lo demás se desliza abajo de ellas sin taparlas
     bool parrafo = false;                 // Dato: el nombre es un texto largo, en varios renglones
 };
 

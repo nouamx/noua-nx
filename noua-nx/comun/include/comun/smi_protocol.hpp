@@ -56,6 +56,7 @@ enum class SystemMessage : uint32_t {
     IsApplicationValid    = 32,
     SetManualDateTime     = 33,
     SetInternetTimeSync   = 34,
+    ApplyIdlePolicy       = 35, // noua-nx: the sleep plan changed in settings; am only reads it when told
 
     MenuReady             = 40,
     MenuClosing           = 41,

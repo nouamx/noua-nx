@@ -23,6 +23,8 @@ def novedades(): # las de esta versión, del LEEME que va en el paquete
     m = re.search(r'^NOVEDADES DE ' + re.escape(V[1:]) + r'\n(.*?)(?:\n\s*\n|\Z)', t, re.S | re.M)
     return m[1].strip() if m else ''
 NOTAS = novedades()
+try: NOTAS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'publicar', 'notas.md'), encoding='utf-8').read() # lo que dirá GitHub: el resumen y, tras <!-- detalle -->, lo completo
+except OSError: pass
 FIRMA = hmac.new(CLAVE, f'{V}\n{len(DATOS)}\n{SHA}'.encode(), 'sha256').hexdigest()
 
 class Pagina(http.server.BaseHTTPRequestHandler):

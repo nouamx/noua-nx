@@ -1,5 +1,22 @@
-nouaNX 1.8.66
+nouaNX 1.8.71
 Pantalla de inicio propia para Nintendo Switch (hecha para sistema 23.0.1 y Atmosphere 1.12.1).
+
+NOVEDADES DE 1.8.71
+- El avance de la descarga es de cristal esmerilado azul, con su borde claro, como el camino de la actualización.
+
+NOVEDADES DE 1.8.70
+- Reproductor de música: la canción, su barra y los controles quedan fijos arriba, y la lista de canciones se desliza abajo de ellos sin taparlos.
+
+NOVEDADES DE 1.8.69
+- En la consola, las novedades de una actualización se muestran resumidas, con el enlace a GitHub para ver el detalle completo.
+
+NOVEDADES DE 1.8.68
+- Cuando se cumple "Suspender sola" en nouaNX, se muestra la pantalla de bloqueo, y desde ahí cuenta el tiempo de bloqueo para suspender. Sin pantalla de bloqueo, suspende como antes.
+- La descarga de una actualización llena de azul la cápsula entera de su notificación (y la de Actualizaciones), no una línea abajo; lo que falta queda en cristal sobre el color del tema.
+
+NOVEDADES DE 1.8.67
+- "Suspender sola" (Ajustes > Energía) se aplica en cuanto lo cambias; antes la consola seguía con el tiempo anterior hasta reiniciar.
+- Esta versión cambia el servicio: después de instalarla, la consola pide dos reinicios.
 
 NOVEDADES DE 1.8.66
 - Reúne los cambios de la 1.8.61 a la 1.8.65 (abajo).

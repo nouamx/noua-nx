@@ -119,6 +119,7 @@ std::vector<Fila> filasNotas(const std::string& md) {
         std::size_t sangria = 0;
         while (sangria < t.size() && t[sangria] == ' ') ++sangria;
         t.erase(0, sangria);
+        if (t.rfind("<!--", 0) == 0) { if (t.find("detalle") != std::string::npos) break; continue; } // lo de abajo es el detalle: solo en GitHub
         for (const char* m : {"**", "__", "`"}) for (std::size_t k; (k = t.find(m)) != std::string::npos;) t.erase(k, std::strlen(m));
         const bool titulo = t.rfind("#", 0) == 0;
         while (!t.empty() && (t[0] == '#' || t[0] == ' ')) t.erase(0, 1);
@@ -130,6 +131,13 @@ std::vector<Fila> filasNotas(const std::string& md) {
         d.clase = Fila::Dato;
         d.nombre = t;
         (titulo ? d.grupo : d.parrafo) = true;
+        r.push_back(std::move(d));
+    }
+    if (!r.empty()) { // lo completo, en el repositorio
+        Fila d;
+        d.clase = Fila::Dato;
+        d.parrafo = d.separa = true;
+        d.nombre = idioma::ver("Para ver los cambios completos y detallados, visita el repositorio en GitHub:") + " github.com/nouamx/nouaNX/releases";
         r.push_back(std::move(d));
     }
     return r;
@@ -1819,12 +1827,21 @@ void Ui::dibujaFila(Lienzo& l, Panel& p, int i, R r, float a) {
         l.contorno(r, {1, 1, 1, .85f * a}, 22, 1.5f);
         txt = alfa(kTinta, a);
     }
+    if (f.llena && f.progreso) { // la descarga: se va llenando la cápsula entera
+        const float v = f.progreso();
+        if (v >= 0) {
+            l.caja(r, {1, 1, 1, .13f * a}, 22); // el fondo, como un botón del panel: cristal blanco sobre el tema
+            const R q{r.x, r.y, std::max(44.f, r.w * lim(v)), r.h}; // lo que va: cristal esmerilado azul, como el camino de la actualización
+            l.caja(q, {.16f, .48f, 1, .5f * a}, 22);
+            l.contorno(q, {.62f, .80f, 1, .75f * a}, 22, 1.5f);
+        }
+    }
     float x = r.x + 18;
     if (f.roja) {
         esmerilRojo(l, r, a);
         txt = alfa(kBlanco, a);
     }
-    if (f.azul && f.azul()) { // el camino a la actualización
+    if (f.azul && f.azul() && !(f.llena && f.progreso && f.progreso() >= 0)) { // el camino a la actualización (llenándose, el azul es lo que va)
         if (!f.activa) l.caja(r, {.16f, .48f, 1, .34f * a}, 22);
         l.contorno(r, {.62f, .80f, 1, .75f * a}, 22, 1.5f);
     }
@@ -1883,11 +1900,13 @@ void Ui::dibujaFila(Lienzo& l, Panel& p, int i, R r, float a) {
         const float v = f.progreso();
         if (v >= 0) {
             const std::string t = f.dice ? f.dice() : v >= 1 ? "Lista" : std::to_string(static_cast<int>(v * 100)) + " %"; // (la música dice su tiempo)
-            l.texto(t, d - l.ancho(t, F18), cy - 6, F18, alfa(txt, .92f));
+            l.texto(t, d - l.ancho(t, F18), f.llena ? cy : cy - 6, F18, alfa(txt, .92f));
             der -= l.ancho(t, F18) + 14;
-            const R b{x, r.y + r.h - 13, d - x, 5};
-            l.caja(b, alfa(txt, .18f), 2.5f);
-            l.caja({b.x, b.y, std::max(5.f, b.w * lim(v)), b.h}, {.45f, .70f, 1, a}, 2.5f);
+            if (!f.llena) {
+                const R b{x, r.y + r.h - 13, d - x, 5};
+                l.caja(b, alfa(txt, .18f), 2.5f);
+                l.caja({b.x, b.y, std::max(5.f, b.w * lim(v)), b.h}, {.45f, .70f, 1, a}, 2.5f);
+            }
         }
     }
     if ((f.clase == Fila::Valor || f.clase == Fila::Dato) && f.dice) {
@@ -1896,7 +1915,7 @@ void Ui::dibujaFila(Lienzo& l, Panel& p, int i, R r, float a) {
         corre(l, v, d - vw, cy, F18, alfa(txt, .92f), vw, elegida);
         der -= vw + 14;
     }
-    if (f.sub.empty()) corre(l, f.nombre, x, f.progreso ? cy - 6 : cy, F20m, txt, der - x, elegida); // con barra: un poco arriba
+    if (f.sub.empty()) corre(l, f.nombre, x, f.progreso && !f.llena ? cy - 6 : cy, F20m, txt, der - x, elegida); // con barra: un poco arriba
     else {
         corre(l, f.nombre, x, cy - 12, F20m, txt, der - x, elegida);
         corre(l, f.sub, x, cy + 13, F16, alfa(txt, .9f), der - x, elegida);
@@ -1982,6 +2001,7 @@ void Ui::dibujaPanel(Lienzo& l) { // la cápsula de su esquina se abre hasta ser
     float yf = bot - 16 - altoFijo;
     bool focoFijo = false;
     const float alto = bot - 20 - y - altoFijo;
+    float techo = top; // arriba de aquí, lo fijo arriba: lo que se recorre empieza abajo
     std::vector<R> rs;
     int botones = 0;
     int grupos = 0, separan = 0;
@@ -2004,6 +2024,7 @@ void Ui::dibujaPanel(Lienzo& l) { // la cápsula de su esquina se abre hasta ser
             yf += kFija;
             continue;
         }
+        if (f.arriba && static_cast<int>(i) == m_panel.i) focoFijo = true;
         if (f.separa) y += 20;
         if (f.icono) {
             const bool primero = ini[i] == static_cast<int>(i), ultimo = static_cast<int>(i) + 1 - ini[i] == cnt[i];
@@ -2012,25 +2033,28 @@ void Ui::dibujaPanel(Lienzo& l) { // la cápsula de su esquina se abre hasta ser
             rs.push_back({primero ? x + 24 : rs.back().x + rs.back().w + 10, y, bw, bh});
             if (static_cast<int>(i) == m_panel.i) { foco0 = y; foco1 = y + bh; }
             if (ultimo) y += bh + 10;
+            if (f.arriba) techo = y;
             continue;
         }
         const float h = f.parrafo ? 12 + 26.f * static_cast<float>(renglones(l, f.nombre, F18, cw - 36, 40).size()) : f.cabeza ? 112 : f.grupo ? 36 : f.pinta ? 88 : f.ancha ? 66 : f.foto || f.redonda ? 76 : !f.sub.empty() ? 70 : simple;
         rs.push_back({x + 24, y, cw, h});
         if (static_cast<int>(i) == m_panel.i) { foco0 = y; foco1 = y + h; }
         y += h + ((f.foto || f.redonda) && !f.ancha ? 6 : 0) + (f.grupo && &f != &m_panel.f.back() && (&f + 1)->ancha ? 8 : 0);
+        if (f.arriba) techo = y;
     }
     m_panel.tope = std::max(0.f, y - top - alto);
     if (m_panel.libre) m_panel.desp = std::clamp(m_panel.desp, 0.f, m_panel.tope);
     else if (!focoFijo) {
         if (foco1 - m_panel.desp > top + alto) m_panel.desp = foco1 - top - alto;
-        if (foco0 - m_panel.desp < top) m_panel.desp = foco0 - top;
+        if (foco0 - m_panel.desp < techo) m_panel.desp = foco0 - techo;
         if (std::none_of(m_panel.f.begin(), m_panel.f.begin() + std::min<std::ptrdiff_t>(m_panel.i, static_cast<std::ptrdiff_t>(m_panel.f.size())), [](const Fila& f) { return f.clase != Fila::Dato; })
             && foco1 <= top + alto) m_panel.desp = 0; // lo primero que se elige: que se vea también lo que lleva arriba
     }
     const float piso = std::min(bot, r.y + r.h) - 12 - altoFijo;
     auto visto = [&](const R& q, bool fija = false) { // en las orillas se desvanece
         if (fija) return e;
-        const float sale = std::max({0.f, top - 6 + ly - q.y, q.y + q.h - piso});
+        if (techo > top && techo + ly - q.y > 0) return e * (1 - lim((techo + ly - q.y) / 10)); // debajo de lo fijo arriba: se va enseguida, sin asomarse
+        const float sale = std::max({0.f, techo - 6 + ly - q.y, q.y + q.h - piso});
         return e * (1 - lim(sale / (q.h * .4f)));
     };
     std::vector<R> ls; // grande: las secciones
@@ -2048,9 +2072,9 @@ void Ui::dibujaPanel(Lienzo& l) { // la cápsula de su esquina se abre hasta ser
     } else if (m_panel.i < static_cast<int>(rs.size()) && m_panel.f[static_cast<size_t>(m_panel.i)].clase != Fila::Dato) {
         const Fila& f = m_panel.f[static_cast<size_t>(m_panel.i)];
         R q = rs[static_cast<size_t>(m_panel.i)];
-        const float g = f.icono ? 4.5f : f.activa ? 5.5f : 0, dp = f.fija ? 0 : m_panel.desp;
+        const float g = f.icono ? 4.5f : f.activa ? 5.5f : 0, dp = f.fija || f.arriba ? 0 : m_panel.desp;
         q.y -= dp;
-        const float en = llega(static_cast<size_t>(m_panel.i)), v = visto(lleva(q), f.fija) * en;
+        const float en = llega(static_cast<size_t>(m_panel.i)), v = visto(lleva(q), f.fija || f.arriba) * en;
         m_rFoco = q;
         R z = foco(m_panel.fo, {q.x - g, q.y + dp - g, q.w + 2 * g, q.h + 2 * g}); // sin contar lo recorrido
         z.y -= dp;
@@ -2058,15 +2082,21 @@ void Ui::dibujaPanel(Lienzo& l) { // la cápsula de su esquina se abre hasta ser
         z.y += (1 - en) * 16;
         if (v > .02f) dibujaFoco(l, z, 22 + g, v);
     } else m_panel.fo.hay = false;
+    const bool hayArriba = techo > top;
+    R lista{r.x, techo + ly - 4, r.w, std::max(0.f, r.y + r.h - (techo + ly - 4))}; // lo que se recorre no pasa arriba de lo fijo
+    if (corta) { const float y1 = std::min(lista.y + lista.h, r.y + r.h); lista.y = std::max(lista.y, r.y); lista.h = std::max(0.f, y1 - lista.y); }
     for (size_t i = 0; i < rs.size(); ++i) {
         R q = rs[i];
-        const bool fija = m_panel.f[i].fija;
+        const bool fija = m_panel.f[i].fija || m_panel.f[i].arriba;
         if (!fija) q.y -= m_panel.desp;
+        const bool recorta = hayArriba && !fija;
+        struct Suelta { Lienzo& l; bool si; ~Suelta() { if (si) l.recorte(nullptr); } } suelta{l, false};
         const float en = llega(i);
         q = lleva(q);
         const float v = visto(q, fija) * en;
         q.y += (1 - en) * 16;
         if (v < .02f) continue;
+        if (recorta) { l.recorte(&lista); suelta.si = true; }
         if (m_panel.f[i].separa && q.y > 130) l.caja({q.x + 10, q.y - 11, q.w - 20, 1}, letra(.2f * v), 0);
         if (m_panel.f[i].icono) dibujaBoton(l, m_panel, static_cast<int>(i), q, v);
         else dibujaFila(l, m_panel, static_cast<int>(i), q, v);
